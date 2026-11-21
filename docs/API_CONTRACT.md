@@ -5,7 +5,7 @@
 ## Base
 
 ```text
-https://cv3op1ht.cgapps.dev/api
+https://nokfrdht.cgapps.dev/api
 ```
 
 開發環境 Vite 會透過 `/api` proxy 到 `VITE_API_BASE_URL` 的 origin。

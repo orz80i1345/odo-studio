@@ -12,10 +12,11 @@ import { handleMock, MockHttpError } from './mock/handlers'
 import { beginNetworkActivity } from './networkActivity'
 
 const useMock = import.meta.env.VITE_USE_MOCK === 'true'
+const apiEnv = import.meta.env.VITE_API_ENV?.trim() || 'dev'
 
 const apiBaseUrl = import.meta.env.DEV
   ? `${window.location.origin}/api`
-  : (import.meta.env.VITE_API_BASE_URL ?? 'https://cv3op1ht.cgapps.dev/api')
+  : (import.meta.env.VITE_API_BASE_URL ?? 'https://nokfrdht.cgapps.dev/api')
 
 /** 真實 ApiClient：從環境變數讀 baseUrl，token 由 authStorage 動態提供 */
 const realApi = createApiClient({
@@ -29,6 +30,7 @@ const realApi = createApiClient({
     }
   },
   apiKey: import.meta.env.VITE_API_KEY,
+  apiEnv,
   onRequestStart: beginNetworkActivity,
 })
 
@@ -48,21 +50,28 @@ async function call<T>(
   query?: ApiQuery,
 ): Promise<T> {
   const finish = beginNetworkActivity()
-  const q = query
+  const mockBody = appendApiEnvToBody(body)
+  const requestQuery = mockBody === body ? { ...query, apienv: apiEnv } : query
+  const q = requestQuery
     ? '?' + new URLSearchParams(
-        Object.entries(query)
+        Object.entries(requestQuery)
           .filter(([, v]) => v !== undefined)
           .flatMap(([k, v]) => (Array.isArray(v) ? v : [v]).map((item) => [k, String(item)])),
       ).toString()
     : ''
   try {
-    return (await handleMock(method, path + q, body)) as T
+    return (await handleMock(method, path + q, mockBody)) as T
   } catch (e) {
     if (e instanceof MockHttpError) throw new ApiError(e.status, e.message)
     throw e
   } finally {
     finish()
   }
+}
+
+function appendApiEnvToBody(body: unknown): unknown {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) return body
+  return { ...(body as Record<string, unknown>), apienv: apiEnv }
 }
 
 export const api = useMock ? mockApi : realApi

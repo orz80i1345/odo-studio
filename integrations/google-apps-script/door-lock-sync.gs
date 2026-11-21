@@ -7,7 +7,7 @@
  * 執行 installDoorLockDailyTrigger() 一次，即可建立每日觸發器。
  */
 var DOOR_LOCK_CONFIG = {
-  BOOKING_API_BASE_URL: 'https://cv3op1ht.cgapps.dev/api',
+  BOOKING_API_BASE_URL: 'https://nokfrdht.cgapps.dev/api',
   LOCK_API_URL: 'https://ndxrmp0dv3.execute-api.ap-northeast-1.amazonaws.com/dev/booking',
   API_KEY_PROPERTY: 'ODO_DOOR_LOCK_API_KEY',
   TIME_ZONE: 'Asia/Taipei',

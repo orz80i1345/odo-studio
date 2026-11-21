@@ -24,10 +24,13 @@ export function verifyEmailVerificationCode(email: string, code: string) {
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
+  const requestBody = body !== null && typeof body === 'object' && !Array.isArray(body)
+    ? { ...(body as Record<string, unknown>), apienv: import.meta.env.VITE_API_ENV?.trim() || 'dev' }
+    : body
   const response = await fetch(endpointBase + path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify(requestBody),
   })
 
   if (!response.ok) {

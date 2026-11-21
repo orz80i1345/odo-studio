@@ -28,14 +28,14 @@ localhost:5174
 前台 `apps/booking-web/.env.local`：
 
 ```env
-VITE_API_BASE_URL=https://cv3op1ht.cgapps.dev/api
+VITE_API_BASE_URL=https://nokfrdht.cgapps.dev/api
 VITE_API_KEY=<api-key>
 ```
 
 後台 `apps/admin-web/.env.local`：
 
 ```env
-VITE_API_BASE_URL=https://cv3op1ht.cgapps.dev/api
+VITE_API_BASE_URL=https://nokfrdht.cgapps.dev/api
 VITE_API_KEY=<api-key>
 ```
 

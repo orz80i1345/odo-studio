@@ -9,7 +9,7 @@
  *   ODO_API_ADMIN_PASSWORD
  */
 var DOOR_NOTIFICATION_CONFIG = {
-  BOOKING_API_BASE_URL: 'https://cv3op1ht.cgapps.dev/api',
+  BOOKING_API_BASE_URL: 'https://nokfrdht.cgapps.dev/api',
   LOCK_API_URL: 'https://ndxrmp0dv3.execute-api.ap-northeast-1.amazonaws.com/dev/booking',
   LINE_PUSH_URL: 'https://api.line.me/v2/bot/message/push',
   TIME_ZONE: 'Asia/Taipei',

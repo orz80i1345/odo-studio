@@ -16,6 +16,8 @@ export interface ApiClientOptions {
   onUnauthorized?: () => void
   /** scaffold auth endpoints require X-API-KEY */
   apiKey?: string
+  /** CGA workflow/API environment marker; sent as `apienv`. */
+  apiEnv?: string
   /** 全域 request loading 狀態；每次 request 保證成對呼叫。 */
   onRequestStart?: () => void | (() => void)
   onRequestEnd?: () => void
@@ -45,7 +47,7 @@ export interface ApiClient {
 
 /** 建立 API client 實例（每個 app 各建一個） */
 export function createApiClient(options: ApiClientOptions): ApiClient {
-  const { baseUrl, getToken, onUnauthorized, apiKey, onRequestStart, onRequestEnd } = options
+  const { baseUrl, getToken, onUnauthorized, apiKey, apiEnv, onRequestStart, onRequestEnd } = options
 
   /** 核心 request：組 URL、帶 token、統一 JSON 與錯誤處理 */
   async function request<T>(
@@ -66,6 +68,11 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         }
       }
 
+      const requestBody = appendApiEnvToBody(body, apiEnv)
+      // GET/DELETE 沒有 request body；陣列等固定格式也不能改變結構，
+      // 這些情況改以 query parameter 傳遞同一個環境標記。
+      if (apiEnv && requestBody === body) url.searchParams.set('apienv', apiEnv)
+
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
       const token = getToken?.()
       const isPublicPath = path.startsWith('/public/')
@@ -75,7 +82,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       const res = await fetch(url, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: requestBody === undefined ? undefined : JSON.stringify(requestBody),
       })
 
       if (!res.ok) {
@@ -104,4 +111,15 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     patch: (path, body) => request('PATCH', path, body),
     delete: (path) => request('DELETE', path),
   }
+}
+
+function appendApiEnvToBody(body: unknown, apiEnv?: string): unknown {
+  if (!apiEnv || !isPlainRecord(body)) return body
+  return { ...body, apienv: apiEnv }
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
+  const prototype = Object.getPrototypeOf(value)
+  return prototype === Object.prototype || prototype === null
 }

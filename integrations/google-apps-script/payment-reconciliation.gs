@@ -9,7 +9,7 @@
  */
 var CONFIG = {
   // API Base URL 要包含 /api，但結尾不要加斜線。
-  API_BASE_URL: 'https://cv3op1ht.cgapps.dev/api',
+  API_BASE_URL: 'https://nokfrdht.cgapps.dev/api',
   WORKFLOW_ID: 'fb3fb6f3-6937-4abf-99dc-143ef20ed0d8',
 
   // workflow 尚未完成時可切到 Echo 測試；正式使用前必須改成 false。

@@ -63,6 +63,7 @@ CREATE TABLE "customer_accounts" (
 	"email_verified_at" TIMESTAMPTZ,
 	"phone_verified_at" TIMESTAMPTZ,
 	"marketing_opt_in" BOOLEAN NOT NULL DEFAULT false,
+	"line_status" BOOLEAN NOT NULL DEFAULT false,
 	"last_login_at" TIMESTAMPTZ,
 	"locale" VARCHAR(16) NOT NULL DEFAULT 'zh-TW',
 	"metadata" JSONB NOT NULL DEFAULT '{}',
@@ -750,6 +751,7 @@ CREATE TABLE "booking_equipment_time_slots" (
 );
 COMMENT ON TABLE "booking_equipment_time_slots" IS 'booking_equipment_time_slots @public_methods=["GET"] @oso={"rules":[{"actor":"admin","actions":["read","create","update","delete"],"condition":null},{"actor":"user","actions":["read"],"condition":null},{"actor":"user","actions":["create","update"],"condition":{"field":"user_id","operator":"eq","target":"actor.id"}}]}';
 COMMENT ON COLUMN "booking_equipment_time_slots"."created_at" IS '@type=auto_createdtime';
+COMMENT ON COLUMN "booking_equipment_time_slots"."user_id" IS '@type=auto_set_user_id';
 CREATE UNIQUE INDEX "uq_booking_equipment_time_slot" ON "booking_equipment_time_slots" ("equipment_item_id", "time_slot_id");
 CREATE INDEX "idx_booking_equipment_time_slots_booking" ON "booking_equipment_time_slots" ("booking_id");
 CREATE INDEX "idx_booking_equipment_time_slots_time_slot" ON "booking_equipment_time_slots" ("time_slot_id");

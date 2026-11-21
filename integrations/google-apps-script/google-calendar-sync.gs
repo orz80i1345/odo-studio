@@ -6,7 +6,7 @@
  * 訂單取消、改回未付款或時間異動時，下一次同步會刪除或更新事件。
  */
 var CALENDAR_CONFIG = {
-  API_BASE_URL: 'https://cv3op1ht.cgapps.dev/api',
+  API_BASE_URL: 'https://nokfrdht.cgapps.dev/api',
 
   // 留空表示使用執行 Apps Script 帳號的預設日曆。
   // 若要使用共用日曆，請填入 Google Calendar 設定中的「日曆 ID」。

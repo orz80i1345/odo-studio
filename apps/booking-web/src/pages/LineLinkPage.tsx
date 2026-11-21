@@ -167,8 +167,12 @@ export function LineLinkPage() {
 }
 
 async function submitLineLinkRequest(linkEndpoint: string, payload: Record<string, unknown>) {
+  const requestPayload = {
+    ...payload,
+    apienv: import.meta.env.VITE_API_ENV?.trim() || 'dev',
+  }
   if (!/^https?:\/\//i.test(linkEndpoint)) {
-    await api.post(linkEndpoint, payload)
+    await api.post(linkEndpoint, requestPayload)
     return
   }
 
@@ -180,7 +184,7 @@ async function submitLineLinkRequest(linkEndpoint: string, payload: Record<strin
     const response = await fetch(linkEndpoint, {
       method: 'POST',
       headers,
-      body: JSON.stringify(payload),
+      body: JSON.stringify(requestPayload),
     })
     if (!response.ok) {
       const message = await response.text().catch(() => '')

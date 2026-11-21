@@ -74,7 +74,7 @@ packages/shared
 目前主要使用 scaffold CRUD API：
 
 ```text
-https://cv3op1ht.cgapps.dev/api
+https://nokfrdht.cgapps.dev/api
 ```
 
 前台和後台都需要帶：

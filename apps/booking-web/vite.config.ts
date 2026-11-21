@@ -9,7 +9,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const apiOrigin = new URL(env.VITE_API_BASE_URL ?? 'https://cv3op1ht.cgapps.dev/api').origin
+  const apiOrigin = new URL(env.VITE_API_BASE_URL ?? 'https://nokfrdht.cgapps.dev/api').origin
 
   return {
     plugins: [react(), tailwindcss()],

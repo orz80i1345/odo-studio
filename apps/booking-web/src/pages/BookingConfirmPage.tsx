@@ -6,7 +6,7 @@
  * 重點：
  *  - 從 useAuth 取得 user，自動預填 email / displayName / phone
  *  - 空間選擇（內部沿用 sceneIds）
- *  - 送出 → useCreateBooking → navigate 到 /bookings/:id/success
+ *  - 送出 → useCreateBooking → 建立 ECPay checkout → 導向綠界
  *  - URL 缺 start/end 時，顯示錯誤並提供回選頁的按鈕
  */
 import { useMemo, useState } from 'react'
@@ -14,11 +14,22 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { ApiError, Button, discountCodesApi, isPastIsoDateTime, Spinner, type AppliedDiscount, type ID } from '@studio/shared'
+import {
+  ApiError,
+  Button,
+  discountCodesApi,
+  isPastIsoDateTime,
+  paymentsApi,
+  Spinner,
+  type AppliedDiscount,
+  type EcpayPaymentMethod,
+  type ID,
+} from '@studio/shared'
 import { useStudio } from '../hooks/useStudios'
 import { useScenes } from '../hooks/useScenes'
 import { useDaySlots } from '../hooks/useAvailability'
 import { useCreateBooking } from '../hooks/useCreateBooking'
+import { useEcpayCheckout } from '../hooks/useEcpayCheckout'
 import { useEquipmentItems, useEquipmentReservations } from '../hooks/useEquipment'
 import { useScenePrices, useStudioBuyoutPrice } from '../hooks/usePricing'
 import { useAuth } from '../auth/AuthContext'
@@ -27,6 +38,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { Field } from '../components/ui/Field'
 import { Input, Textarea } from '../components/ui/Input'
 import { BookingSummary } from '../components/Booking/BookingSummary'
+import { EcpayPaymentOptions } from '../components/Booking/EcpayPaymentOptions'
 
 const schema = z.object({
   headcount: z.coerce.number().int().min(1).max(50).optional(),
@@ -56,8 +68,10 @@ export function BookingConfirmPage() {
   const [discountError, setDiscountError] = useState<string | null>(null)
   const [isApplyingDiscount, setIsApplyingDiscount] = useState(false)
   const [selectedEquipmentIds, setSelectedEquipmentIds] = useState<ID[]>([])
+  const [paymentMethod, setPaymentMethod] = useState<EcpayPaymentMethod>('Credit')
 
   const create = useCreateBooking()
+  const checkout = useEcpayCheckout()
   const slotDate = startAt ? localDateFromIso(startAt) : null
   const { data: daySlots } = useDaySlots(studioIdNum, slotDate)
   const allSceneIds = scenes?.items.map((scene) => scene.id) ?? []
@@ -154,6 +168,7 @@ export function BookingConfirmPage() {
   }
 
   const onSubmit = handleSubmit(async (values) => {
+    let booking
     try {
       setServerError(null)
       if (isPastIsoDateTime(startAt)) {
@@ -164,7 +179,7 @@ export function BookingConfirmPage() {
         setServerError('會員資料不完整，請先補齊姓名、電話與 Email。')
         return
       }
-      const booking = await create.mutateAsync({
+      booking = await create.mutateAsync({
         studioId: studio.id,
         startAt,
         endAt,
@@ -179,9 +194,26 @@ export function BookingConfirmPage() {
         discount: appliedDiscount ?? undefined,
         equipmentItemIds: selectedEquipmentIds,
       })
-      nav(`/bookings/${booking.id}/success`, { replace: true })
     } catch (e) {
       setServerError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : '送出失敗，請稍後再試')
+      return
+    }
+
+    try {
+      const payments = await paymentsApi.listBookingPayments(api, booking.id)
+      const payment = payments.find((item) => item.status === 'pending' || item.status === 'failed') ?? payments[0]
+      if (!payment) throw new Error('訂單已建立，但暫時找不到付款資料。')
+      const successPath = `/bookings/${booking.id}/success`
+      const paymentUrl = await checkout.mutateAsync({
+        booking,
+        payment,
+        method: paymentMethod,
+        clientBackPath: successPath,
+      })
+      window.location.assign(paymentUrl)
+    } catch {
+      // 預約已成功，不能停留在確認頁讓使用者再次送出造成重複訂單。
+      nav(`/bookings/${booking.id}/success?checkout=failed&method=${paymentMethod}`, { replace: true })
     }
   })
 
@@ -215,7 +247,7 @@ export function BookingConfirmPage() {
       <PageHeader
         eyebrow={`預約 · ${studio.name}`}
         title="確認資料並送出"
-        subtitle="預約會先建立為「待付款」，收到你的匯款後由我們手動確認。"
+        subtitle="預約建立後會前往綠界付款，完成付款即可確認檔期。"
         actions={
           <Link
             to={`/book/${studioIdNum}`}
@@ -323,6 +355,18 @@ export function BookingConfirmPage() {
           </section>
 
           <section className="space-y-4 border-t border-line pt-8">
+            <div>
+              <h3 className="font-serif text-lg text-ink">付款方式</h3>
+              <p className="mt-1 text-sm text-ink-3">預約建立後將直接前往綠界付款頁。</p>
+            </div>
+            <EcpayPaymentOptions
+              value={paymentMethod}
+              onChange={setPaymentMethod}
+              disabled={isSubmitting || create.isPending || checkout.isPending}
+            />
+          </section>
+
+          <section className="space-y-4 border-t border-line pt-8">
             <h3 className="font-serif text-lg text-ink">拍攝資訊（選填）</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="預估人數" htmlFor="headcount" error={errors.headcount?.message}>
@@ -366,10 +410,17 @@ export function BookingConfirmPage() {
 
           <div className="flex items-center justify-between border-t border-line pt-6">
             <p className="text-xs text-ink-3">
-              送出後將建立訂單，並顯示匯款帳號。
+              送出後將建立訂單並導向綠界，請勿重複送出。
             </p>
-            <Button type="submit" disabled={isSubmitting || create.isPending || selectedSceneIds.length === 0}>
-              {isSubmitting || create.isPending ? '送出中…' : '確認送出'}
+            <Button
+              type="submit"
+              disabled={isSubmitting || create.isPending || checkout.isPending || selectedSceneIds.length === 0}
+            >
+              {isSubmitting || create.isPending
+                ? '建立預約中…'
+                : checkout.isPending
+                  ? '正在連線綠界…'
+                  : '建立預約並前往付款'}
             </Button>
           </div>
         </form>

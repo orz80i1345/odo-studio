@@ -14,9 +14,17 @@ import { beginNetworkActivity } from './networkActivity'
 const useMock = import.meta.env.VITE_USE_MOCK === 'true'
 const apiEnv = import.meta.env.VITE_API_ENV?.trim() || 'dev'
 
+/** 建立預約使用的 CGA workflow；dev / prod 由各自的建置環境提供不同 ID。 */
+export const bookingWorkflowId = import.meta.env.VITE_BOOKING_WORKFLOW_ID?.trim() || ''
+
+/** 瀏覽器以外也能連到的 CGA API 網址，供綠界 callback 與付款頁使用。 */
+export const publicApiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'https://nokfrdht.cgapps.dev/api').replace(/\/$/, '')
+export const ecpayReturnUrl = import.meta.env.VITE_ECPAY_RETURN_URL?.trim()
+  || `${publicApiBaseUrl}/workflow/ecpay-webhook`
+
 const apiBaseUrl = import.meta.env.DEV
   ? `${window.location.origin}/api`
-  : (import.meta.env.VITE_API_BASE_URL ?? 'https://nokfrdht.cgapps.dev/api')
+  : publicApiBaseUrl
 
 /** 真實 ApiClient：從環境變數讀 baseUrl，token 由 authStorage 動態提供 */
 const realApi = createApiClient({

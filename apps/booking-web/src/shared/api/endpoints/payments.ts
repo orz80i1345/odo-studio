@@ -17,6 +17,10 @@ interface RawPayment {
   payer_last4?: string
   transferred_at?: string
   verified_at?: string
+  ecpay_merchant_trade_no?: string
+  ecpay_trade_no?: string
+  ecpay_payment_type?: string
+  ecpay_paid_at?: string
   metadata?: unknown
   created_at?: string
   updated_at?: string
@@ -89,6 +93,10 @@ function toPayment(raw: RawPayment): Payment {
     payerLast4: raw.payer_las4 ?? raw.payer_last4,
     transferredAt: raw.transferred_at,
     verifiedAt: raw.verified_at,
+    ecpayMerchantTradeNo: raw.ecpay_merchant_trade_no,
+    ecpayTradeNo: raw.ecpay_trade_no,
+    ecpayPaymentType: raw.ecpay_payment_type,
+    ecpayPaidAt: raw.ecpay_paid_at,
     metadata: objectValue(raw.metadata),
     createdAt: raw.created_at ?? '',
     updatedAt: raw.updated_at ?? '',

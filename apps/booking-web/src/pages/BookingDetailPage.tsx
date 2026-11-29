@@ -3,7 +3,7 @@
  *
  * 路徑：/bookings/:bookingId
  *
- * 顯示 booking 全部資訊 + 匯款資訊（若尚未付款）+ 取消按鈕（若狀態允許）。
+ * 顯示 booking 全部資訊 + 綠界付款（若尚未付款）+ 取消按鈕（若狀態允許）。
  * 取消採 confirm() 二次確認；成功後導回列表。
  */
 import { useState } from 'react'
@@ -13,15 +13,13 @@ import { useBooking } from '../hooks/useMyBookings'
 import { useStudio } from '../hooks/useStudios'
 import { useScenes } from '../hooks/useScenes'
 import { useCancelBooking } from '../hooks/useCreateBooking'
-import { useActiveBankAccounts } from '../hooks/useBankAccounts'
 import { useBookingEquipment } from '../hooks/useEquipment'
 import { useBookingPayments } from '../hooks/usePayments'
 import { PageHeader } from '../components/ui/PageHeader'
 import { BookingSummary } from '../components/Booking/BookingSummary'
-import { BankTransferInfo } from '../components/Booking/BankTransferInfo'
 import { BookingStatusBadge } from '../components/Booking/BookingStatusBadge'
 import { PaymentStatusBadge } from '../components/Booking/PaymentStatusBadge'
-import { PaymentProofForm } from '../components/Booking/PaymentProofForm'
+import { EcpayPaymentPanel } from '../components/Booking/EcpayPaymentPanel'
 import { useAuth } from '../auth/AuthContext'
 
 export function BookingDetailPage() {
@@ -34,7 +32,6 @@ export function BookingDetailPage() {
   const { data: payments, isLoading: isLoadingPayments } = useBookingPayments(bookingIdNum)
   const { data: studio } = useStudio(booking?.studioId)
   const { data: scenes } = useScenes(booking?.studioId)
-  const { data: bankAccounts } = useActiveBankAccounts()
   const { data: bookingEquipment } = useBookingEquipment(bookingIdNum)
   const cancel = useCancelBooking()
   const [cancelError, setCancelError] = useState<string | null>(null)
@@ -61,8 +58,7 @@ export function BookingDetailPage() {
   const equipmentNames = bookingEquipment?.map((item) => item.name) ?? []
   const equipmentTotal = bookingEquipment?.reduce((sum, item) => sum + item.subtotal, 0) ?? 0
 
-  const bank = bankAccounts?.find((b) => b.isDefault) ?? bankAccounts?.[0]
-  const showBankInfo = isPendingPayment(booking)
+  const showPaymentInfo = isPendingPayment(booking)
   const showLineStatus = booking.status === 'confirmed' && booking.paymentStatus === 'paid'
   const canCancel = booking.status === 'pending' || booking.status === 'confirmed'
   const hasBookingStarted = new Date(booking.startAt).getTime() <= Date.now()
@@ -116,18 +112,13 @@ export function BookingDetailPage() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-6">
-          {/* 匯款資訊（僅未付款時顯示） */}
-          {showBankInfo && bank && (
-            <BankTransferInfo
-              bankAccount={bank}
-              amount={booking.depositAmount}
-              amountLabel={paymentLabel}
-              bookingNumber={booking.bookingNumber}
+          {/* 綠界付款（僅未付款時顯示） */}
+          {showPaymentInfo && (
+            <EcpayPaymentPanel
+              booking={booking}
+              payment={payment}
+              clientBackPath={`/bookings/${booking.id}`}
             />
-          )}
-
-          {showBankInfo && (
-            <PaymentProofForm booking={booking} payment={payment} />
           )}
 
           {showLineStatus && (

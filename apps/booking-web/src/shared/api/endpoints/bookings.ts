@@ -18,19 +18,17 @@ import {
   type ScaffoldListResponse,
 } from './scaffold'
 import { validateHourlyDiscountCode } from './discountCodes'
-import { getDepositRatio } from './systemSettings'
 import { listScenePrices, listStudioPrices } from './pricing'
 import {
-  createBookingEquipment,
   deleteBookingEquipment,
   listBookingEquipmentTimeSlots,
   listEquipmentItems,
 } from './equipment'
-import { cancelPendingPayments, createPendingPayment, submitBankTransferProof } from './payments'
+import { cancelPendingPayments, submitBankTransferProof } from './payments'
 import { isPastIsoDateTime } from '../../utils/date'
 
 /** 建立預約（登入會員） */
-export async function createBooking(api: ApiClient, input: CreateBookingInput) {
+export async function createBooking(api: ApiClient, input: CreateBookingInput, workflowId: string) {
   if (isPastIsoDateTime(input.startAt)) {
     throw new Error('此預約時段已經過，請重新選擇。')
   }
@@ -43,11 +41,10 @@ export async function createBooking(api: ApiClient, input: CreateBookingInput) {
   const equipmentItemIds = input.equipmentItemIds ?? []
   const timeSlotIds = slots.map((slot) => slot.id)
   if (sceneIds.length === 0) throw new Error('請選擇至少一個佈景。')
-  const [equipmentItems, , , depositRatio] = await Promise.all([
+  const [equipmentItems] = await Promise.all([
     getSelectedEquipmentItems(api, equipmentItemIds),
     assertSceneSlotsAvailable(api, sceneIds, timeSlotIds),
     assertEquipmentSlotsAvailable(api, equipmentItemIds, timeSlotIds),
-    getDepositRatio(api),
   ])
   const totals = await calculateBookingTotals(api, input, slots, equipmentItems)
   const discount = input.discount?.code
@@ -57,30 +54,29 @@ export async function createBooking(api: ApiClient, input: CreateBookingInput) {
       totalHours: calculateTotalHours(input.startAt, input.endAt),
     })
     : undefined
-  const finalTotals = applyDiscountToTotals(totals, discount?.discountTotal ?? 0, depositRatio)
-  const res = await api.post<ScaffoldItemResponse<RawBooking>>('/bookings', toBookingCreate({ ...input, bookingMode, discount }, finalTotals))
-  const booking = toBooking(unwrapItem(res))
-  try {
-    const setupResults = await Promise.allSettled([
-      createPendingPayment(api, booking),
-      createBookingSceneTimeSlots(api, booking, sceneIds, timeSlotIds),
-      createBookingEquipment(api, { bookingId: booking.id, equipmentItems, timeSlotIds }),
-      booking.bookingMode === 'buyout' ? syncBookingTimeSlots(api, booking, 'booked') : Promise.resolve(),
-    ])
-    const failed = setupResults.find((result): result is PromiseRejectedResult => result.status === 'rejected')
-    if (failed) throw failed.reason
-  } catch (error) {
-    await deleteBookingSceneTimeSlots(api, booking.id).catch(() => {})
-    await deleteBookingEquipment(api, booking.id).catch(() => {})
-    await cancelPendingPayments(api, booking.id).catch(() => {})
-    await api.patch(`/bookings/${booking.id}`, {
-      status: 'cancelled',
-      cancellation_reason: 'resource_slot_conflict',
-      cancelled_at: new Date().toISOString(),
-    }).catch(() => {})
-    throw error
-  }
-  void syncDailyAvailability(api, booking.studioId, localDateFromIso(booking.startAt)).catch(() => {})
+  // 目前採全額付款，deposit_amount 與 total_price 保持一致。
+  const finalTotals = applyDiscountToTotals(totals, discount?.discountTotal ?? 0)
+  const bookingPayload = toBookingCreate({ ...input, bookingMode, discount }, finalTotals)
+
+  await api.post(`/workflow/${encodeURIComponent(workflowId)}/execute`, {
+    booking: bookingPayload,
+    sceneIds,
+    timeSlotIds,
+    equipmentItems: equipmentItems.map((item) => ({
+      id: item.id,
+      name: item.name,
+      unitPrice: item.unitPrice,
+    })),
+  })
+
+  // Workflow 的 Response Node 可自由設定格式；以唯一訂單編號讀回資料，
+  // 避免前端綁死在特定 response shape，並維持既有成功頁需要的 Booking 型別。
+  const created = await api.get<ScaffoldListResponse<RawBooking>>('/public/bookings', {
+    pageSize: 1,
+    filter: filter('booking_number', 'eq', bookingPayload.booking_number),
+  })
+  const booking = toScaffoldList(created, toBooking).items[0]
+  if (!booking) throw new Error('預約已送出，但暫時無法取得預約資料，請至「我的預約」確認。')
   return booking
 }
 
@@ -234,18 +230,6 @@ async function assertEquipmentSlotsAvailable(api: ApiClient, equipmentItemIds: I
   if (existing.length > 0) {
     throw new Error('所選器材在此時段已被租借，請重新選擇器材或時段。')
   }
-}
-
-async function createBookingSceneTimeSlots(api: ApiClient, booking: Booking, sceneIds: ID[], timeSlotIds: ID[]) {
-  const payload = sceneIds.flatMap((sceneId) =>
-    timeSlotIds.map((timeSlotId) => ({
-      booking_id: booking.id,
-      scene_id: sceneId,
-      time_slot_id: timeSlotId,
-      status: 'active',
-    })))
-  if (payload.length === 0) return
-  await api.post('/booking_scene_time_slots/batch', payload)
 }
 
 async function deleteBookingSceneTimeSlots(api: ApiClient, bookingId: ID) {

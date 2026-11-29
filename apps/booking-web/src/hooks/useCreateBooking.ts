@@ -3,12 +3,15 @@
  */
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { queryKeys, bookingsApi, type Booking, type BookingPaymentProof, type CreateBookingInput } from '@studio/shared'
-import { api } from '../lib'
+import { api, bookingWorkflowId } from '../lib'
 
 export function useCreateBooking() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (input: CreateBookingInput) => bookingsApi.createBooking(api, input),
+    mutationFn: (input: CreateBookingInput) => {
+      if (!bookingWorkflowId) throw new Error('尚未設定預約 Workflow，請聯絡管理員。')
+      return bookingsApi.createBooking(api, input, bookingWorkflowId)
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: queryKeys.bookings.mine })
       qc.invalidateQueries({ queryKey: queryKeys.studios.all })

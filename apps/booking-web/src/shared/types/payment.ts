@@ -16,6 +16,10 @@ export interface Payment {
   payerLast4?: string
   transferredAt?: DateString
   verifiedAt?: DateString
+  ecpayMerchantTradeNo?: string
+  ecpayTradeNo?: string
+  ecpayPaymentType?: string
+  ecpayPaidAt?: DateString
   metadata: Record<string, unknown>
   createdAt: DateString
   updatedAt: DateString

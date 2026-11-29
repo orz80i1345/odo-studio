@@ -6,45 +6,46 @@
  * 呈現：
  *  - 「已建立預約，狀態為待付款」的訊息
  *  - BookingSummary（訂單摘要）
- *  - BankTransferInfo（匯款帳號 + 訂金金額 + 訂單編號）
+ *  - ECPay 信用卡 / ATM 付款
  *  - CTA：回到我的預約 / 再訂一個時段
  */
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { Check } from 'lucide-react'
 import { Spinner } from '@studio/shared'
 import { useBooking } from '../hooks/useMyBookings'
 import { useStudio } from '../hooks/useStudios'
 import { useScenes } from '../hooks/useScenes'
-import { useActiveBankAccounts } from '../hooks/useBankAccounts'
 import { useBookingEquipment } from '../hooks/useEquipment'
 import { useBookingPayments } from '../hooks/usePayments'
 import { BookingSummary } from '../components/Booking/BookingSummary'
-import { BankTransferInfo } from '../components/Booking/BankTransferInfo'
 import { BookingStatusBadge } from '../components/Booking/BookingStatusBadge'
-import { PaymentProofForm } from '../components/Booking/PaymentProofForm'
+import { EcpayPaymentPanel } from '../components/Booking/EcpayPaymentPanel'
 
 export function BookingSuccessPage() {
   const { bookingId } = useParams<{ bookingId: string }>()
+  const [params] = useSearchParams()
   const bookingIdNum = bookingId ? Number(bookingId) : undefined
 
   const { data: booking, isLoading } = useBooking(bookingIdNum)
   const { data: studio } = useStudio(booking?.studioId)
   const { data: scenes } = useScenes(booking?.studioId)
-  const { data: bankAccounts } = useActiveBankAccounts()
   const { data: bookingEquipment } = useBookingEquipment(bookingIdNum)
-  const { data: payments } = useBookingPayments(bookingIdNum)
+  const { data: payments, isLoading: isLoadingPayments } = useBookingPayments(bookingIdNum)
 
-  if (isLoading) return <div className="py-16 text-center"><Spinner /></div>
+  if (isLoading || isLoadingPayments) return <div className="py-16 text-center"><Spinner /></div>
   if (!booking || !studio) return <p className="py-16 text-center text-ink-2">找不到此預約。</p>
 
   const sceneNames =
     scenes?.items.filter((s) => booking.sceneIds.includes(s.id)).map((s) => s.name) ?? []
 
-  const bank = bankAccounts?.find((b) => b.isDefault) ?? bankAccounts?.[0]
   const paymentLabel = booking.depositAmount >= booking.totalPrice ? '應付全額' : '訂金'
   const equipmentNames = bookingEquipment?.map((item) => item.name) ?? []
   const equipmentTotal = bookingEquipment?.reduce((sum, item) => sum + item.subtotal, 0) ?? 0
   const payment = payments?.find((item) => item.status === 'pending' || item.status === 'failed') ?? payments?.[0]
+  const initialMethod = params.get('method') === 'ATM' ? 'ATM' : 'Credit'
+  const checkoutNotice = params.get('checkout') === 'failed'
+    ? '預約已成功建立，但剛才未能開啟綠界付款頁。請在下方重新選擇付款方式。'
+    : undefined
 
   return (
     <div className="space-y-8">
@@ -61,29 +62,24 @@ export function BookingSuccessPage() {
             </div>
             <p className="mt-2 text-ink-2">
               訂單編號 <span className="font-medium text-ink">{booking.bookingNumber}</span>
-              　·　請於 24 小時內完成匯款，即可正式確認檔期。
+              　·　請完成綠界付款，即可正式確認檔期。
             </p>
           </div>
         </div>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-        {/* 匯款資訊 */}
+        {/* 付款資訊 */}
         <div className="min-w-0 space-y-6">
-          {bank ? (
-            <BankTransferInfo
-              bankAccount={bank}
-              amount={booking.depositAmount}
-              amountLabel={paymentLabel}
-              bookingNumber={booking.bookingNumber}
+          {booking.paymentStatus !== 'paid' && (
+            <EcpayPaymentPanel
+              booking={booking}
+              payment={payment}
+              initialMethod={initialMethod}
+              notice={checkoutNotice}
+              clientBackPath={`/bookings/${booking.id}/success`}
             />
-          ) : (
-            <div className="rounded-xl border border-line bg-surface p-6 text-sm text-ink-2">
-              收款帳號載入中…
-            </div>
           )}
-
-          <PaymentProofForm booking={booking} payment={payment} />
 
           {/* CTA */}
           <div className="flex flex-wrap items-center gap-3">

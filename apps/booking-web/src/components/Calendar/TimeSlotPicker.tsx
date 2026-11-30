@@ -10,6 +10,7 @@ import { Spinner, cn, isPastTaipeiSlot, taipeiDateMinuteToIso, type ID, type Tim
 import { useDaySlots } from '../../hooks/useAvailability'
 import { formatMinuteRange } from '../../utils/time'
 import { api } from '../../lib'
+import { liveAvailabilityQueryPolicy } from '../../queryPolicy'
 import type { Scene, ScenePrice } from '@studio/shared'
 
 interface Props {
@@ -62,14 +63,6 @@ export function TimeSlotPicker({
   }, [])
 
   const slots = data?.slots ?? []
-  const selectableSlotIds = useMemo(
-    () => new Set(
-      slots
-        .filter((slot) => slot.status === 'available' && !isPastTaipeiSlot(date, slot.startMinute, now))
-        .map((slot) => slot.id),
-    ),
-    [date, now, slots],
-  )
   const priceBySceneId = useMemo(
     () => new Map(scenePrices.map((price) => [price.sceneId, price.hourlyPrice])),
     [scenePrices],
@@ -87,7 +80,7 @@ export function TimeSlotPicker({
       return res.data ?? []
     },
     enabled: slots.length > 0,
-    staleTime: 10_000,
+    ...liveAvailabilityQueryPolicy,
   })
   const occupiedSceneIdsBySlotId = useMemo(() => {
     const map = new Map<ID, Set<ID>>()
@@ -98,6 +91,22 @@ export function TimeSlotPicker({
     }
     return map
   }, [occupiedQuery.data])
+  const occupiedSlotIds = useMemo(
+    () => new Set((occupiedQuery.data ?? []).map((item) => item.time_slot_id)),
+    [occupiedQuery.data],
+  )
+  const selectableSlotIds = useMemo(
+    () => new Set(
+      slots
+        .filter((slot) => (
+          slot.status === 'available'
+          && !occupiedSlotIds.has(slot.id)
+          && !isPastTaipeiSlot(date, slot.startMinute, now)
+        ))
+        .map((slot) => slot.id),
+    ),
+    [date, now, occupiedSlotIds, slots],
+  )
 
   const bookingMode = forceBuyout || selectedSceneIds.length >= 2 ? 'buyout' : 'scenes'
   const effectiveSceneIds = bookingMode === 'buyout' ? scenes.map((scene) => scene.id) : selectedSceneIds

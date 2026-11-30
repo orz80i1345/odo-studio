@@ -23,6 +23,7 @@ Apps Script 改成 public。指令碼會以後台帳號登入取得短效 access
 | 屬性 | 用途 |
 | --- | --- |
 | `ODO_DOOR_LOCK_API_KEY` | 查詢門鎖 API |
+| `ODO_CGA_API_KEY` | 登入及查詢 `nokfrdht.cgapps.dev` 專案 API |
 | `ODO_LINE_CHANNEL_ACCESS_TOKEN` | LINE Messaging API 長效 Channel Access Token |
 | `ODO_API_ADMIN_ACCOUNT` | 可讀取 `customer_line_accounts` 的後台帳號 |
 | `ODO_API_ADMIN_PASSWORD` | 上述後台帳號密碼 |

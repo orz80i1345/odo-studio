@@ -4,6 +4,7 @@
  *
  * 必要的 Apps Script 指令碼屬性：
  *   ODO_DOOR_LOCK_API_KEY
+ *   ODO_CGA_API_KEY
  *   ODO_LINE_CHANNEL_ACCESS_TOKEN
  *   ODO_API_ADMIN_ACCOUNT
  *   ODO_API_ADMIN_PASSWORD
@@ -22,6 +23,7 @@ var DOOR_NOTIFICATION_CONFIG = {
   DEVICE_ID_BY_STUDIO: {},
 
   LOCK_API_KEY_PROPERTY: 'ODO_DOOR_LOCK_API_KEY',
+  CGA_API_KEY_PROPERTY: 'ODO_CGA_API_KEY',
   LINE_TOKEN_PROPERTY: 'ODO_LINE_CHANNEL_ACCESS_TOKEN',
   ADMIN_ACCOUNT_PROPERTY: 'ODO_API_ADMIN_ACCOUNT',
   ADMIN_PASSWORD_PROPERTY: 'ODO_API_ADMIN_PASSWORD',
@@ -86,6 +88,42 @@ function testDoorLockNotification() {
   return notifyUpcomingBookingsWithDoorCode();
 }
 
+/**
+ * 手動測試 LINE 推送，不查詢門鎖 API，也不寫入正式通知紀錄。
+ * 測試完成後，正式排程仍會使用門鎖 API 回傳的真實密碼。
+ */
+function testSendDoorPassToLine() {
+  var bookingId = 26;
+  var testPassword = '1234';
+
+  validateDoorNotificationConfig_();
+  var booking = getBookingForDoorNotificationTest_(bookingId);
+  var customerAccountId = resolveCustomerAccountIdForBooking_(booking);
+  if (!customerAccountId) {
+    throw new Error('測試預約找不到對應的 customer account：' + bookingId);
+  }
+
+  var lineAccount = findActiveCustomerLineAccount_(customerAccountId);
+  if (!lineAccount) {
+    throw new Error('測試會員沒有可用的 LINE 綁定：' + customerAccountId);
+  }
+
+  pushDoorCodeToLine_(
+    lineAccount.line_user_id,
+    buildDoorCodeMessage_(booking, testPassword)
+  );
+
+  var result = {
+    ok: true,
+    bookingId: booking.id,
+    bookingNumber: booking.booking_number,
+    channel: 'line',
+    test: true
+  };
+  console.log(JSON.stringify(result));
+  return result;
+}
+
 function listBookingsForDoorNotification_(windowStart, windowEnd) {
   var bookings = [];
   var page = 1;
@@ -146,16 +184,17 @@ function notifyOneBookingDoorCode_(booking, result) {
   var lineAccount = null;
   var lineLookupError = null;
 
-  if (booking.customer_account_id) {
-    try {
-      lineAccount = findActiveCustomerLineAccount_(booking.customer_account_id);
-    } catch (error) {
-      lineLookupError = error;
-      console.error(
-        'LINE 綁定查詢失敗，改寄 Email：' +
-        (error && error.message ? error.message : String(error))
-      );
+  try {
+    var customerAccountId = resolveCustomerAccountIdForBooking_(booking);
+    if (customerAccountId) {
+      lineAccount = findActiveCustomerLineAccount_(customerAccountId);
     }
+  } catch (error) {
+    lineLookupError = error;
+    console.error(
+      'LINE 綁定查詢失敗，改寄 Email：' +
+      (error && error.message ? error.message : String(error))
+    );
   }
 
   if (lineAccount) {
@@ -179,6 +218,93 @@ function notifyOneBookingDoorCode_(booking, result) {
   sendDoorCodeEmail_(booking, message);
   markDoorNotificationSent_(booking, 'email', doorBooking, null);
   result.email += 1;
+}
+
+function getBookingForDoorNotificationTest_(bookingId) {
+  var response = UrlFetchApp.fetch(
+    DOOR_NOTIFICATION_CONFIG.BOOKING_API_BASE_URL.replace(/\/$/, '') +
+      '/public/bookings/' + encodeURIComponent(String(bookingId)),
+    { method: 'get', muteHttpExceptions: true }
+  );
+  var status = response.getResponseCode();
+  var text = response.getContentText();
+  if (status < 200 || status >= 300) {
+    throw new Error('測試預約 API HTTP ' + status + ': ' + text);
+  }
+  var payload = parseDoorNotificationJson_(text, '測試預約 API');
+  var booking = payload && payload.data ? payload.data : payload;
+  if (!booking || Number(booking.id) !== Number(bookingId)) {
+    throw new Error('測試預約 API 未回傳 booking ' + bookingId);
+  }
+  return booking;
+}
+
+function resolveCustomerAccountIdForBooking_(booking) {
+  var directId = Number(booking.customer_account_id);
+  if (Number.isInteger(directId) && directId > 0) return directId;
+
+  var userId = Number(booking.user_id);
+  if (!Number.isInteger(userId) || userId <= 0) return null;
+  return findCustomerAccountIdByUserId_(userId);
+}
+
+function findCustomerAccountIdByUserId_(userId) {
+  var matches = [];
+  var page = 1;
+
+  while (true) {
+    var query = [
+      'page=' + page,
+      'pageSize=' + DOOR_NOTIFICATION_CONFIG.PAGE_SIZE,
+      'filter=' + encodeURIComponent('user_id,eq,' + userId)
+    ].join('&');
+    var response = fetchAuthorizedCustomerAccounts_(query, false);
+    var payload = parseDoorNotificationJson_(response.getContentText(), '會員 API');
+    var items = Array.isArray(payload.data) ? payload.data : [];
+    matches = matches.concat(items.filter(function (item) {
+      return Number(item.user_id) === Number(userId) && !item.deleted_at;
+    }));
+
+    var total = payload.pagination && Number(payload.pagination.total);
+    if (
+      items.length === 0 ||
+      items.length < DOOR_NOTIFICATION_CONFIG.PAGE_SIZE ||
+      (Number.isFinite(total) && page * DOOR_NOTIFICATION_CONFIG.PAGE_SIZE >= total)
+    ) {
+      break;
+    }
+    page += 1;
+  }
+
+  if (matches.length > 1) {
+    throw new Error('同一 user_id 查到多筆有效 customer account：' + userId);
+  }
+  return matches.length === 1 ? Number(matches[0].id) : null;
+}
+
+function fetchAuthorizedCustomerAccounts_(query, forceLogin) {
+  var token = getDoorNotificationAdminToken_(forceLogin);
+  var apiKey = getDoorNotificationCgaApiKey_();
+  var url = DOOR_NOTIFICATION_CONFIG.BOOKING_API_BASE_URL.replace(/\/$/, '') +
+    '/customer_accounts?' + query;
+  var response = UrlFetchApp.fetch(url, {
+    method: 'get',
+    headers: {
+      Authorization: 'Bearer ' + token,
+      'X-API-KEY': apiKey
+    },
+    muteHttpExceptions: true
+  });
+  var status = response.getResponseCode();
+
+  if (status === 401 && !forceLogin) {
+    CacheService.getScriptCache().remove(DOOR_NOTIFICATION_CONFIG.ADMIN_TOKEN_CACHE_KEY);
+    return fetchAuthorizedCustomerAccounts_(query, true);
+  }
+  if (status < 200 || status >= 300) {
+    throw new Error('會員 API HTTP ' + status + ': ' + response.getContentText());
+  }
+  return response;
 }
 
 function findDoorCodeForBooking_(booking) {
@@ -238,11 +364,15 @@ function findActiveCustomerLineAccount_(customerAccountId) {
 
 function fetchAuthorizedLineAccounts_(query, forceLogin) {
   var token = getDoorNotificationAdminToken_(forceLogin);
+  var apiKey = getDoorNotificationCgaApiKey_();
   var url = DOOR_NOTIFICATION_CONFIG.BOOKING_API_BASE_URL.replace(/\/$/, '') +
     '/customer_line_accounts?' + query;
   var response = UrlFetchApp.fetch(url, {
     method: 'get',
-    headers: { Authorization: 'Bearer ' + token },
+    headers: {
+      Authorization: 'Bearer ' + token,
+      'X-API-KEY': apiKey
+    },
     muteHttpExceptions: true
   });
   var status = response.getResponseCode();
@@ -267,11 +397,13 @@ function getDoorNotificationAdminToken_(forceLogin) {
   var properties = PropertiesService.getScriptProperties();
   var account = properties.getProperty(DOOR_NOTIFICATION_CONFIG.ADMIN_ACCOUNT_PROPERTY);
   var password = properties.getProperty(DOOR_NOTIFICATION_CONFIG.ADMIN_PASSWORD_PROPERTY);
+  var apiKey = getDoorNotificationCgaApiKey_();
   var response = UrlFetchApp.fetch(
     DOOR_NOTIFICATION_CONFIG.BOOKING_API_BASE_URL.replace(/\/$/, '') + '/auth/login',
     {
       method: 'post',
       contentType: 'application/json',
+      headers: { 'X-API-KEY': apiKey },
       payload: JSON.stringify({ account: account, password: password }),
       muteHttpExceptions: true
     }
@@ -288,6 +420,13 @@ function getDoorNotificationAdminToken_(forceLogin) {
 
   cache.put(DOOR_NOTIFICATION_CONFIG.ADMIN_TOKEN_CACHE_KEY, token, 50 * 60);
   return token;
+}
+
+function getDoorNotificationCgaApiKey_() {
+  return String(
+    PropertiesService.getScriptProperties()
+      .getProperty(DOOR_NOTIFICATION_CONFIG.CGA_API_KEY_PROPERTY) || ''
+  ).trim();
 }
 
 function pushDoorCodeToLine_(lineUserId, message) {
@@ -428,6 +567,7 @@ function validateDoorNotificationConfig_() {
   var properties = PropertiesService.getScriptProperties();
   [
     DOOR_NOTIFICATION_CONFIG.LOCK_API_KEY_PROPERTY,
+    DOOR_NOTIFICATION_CONFIG.CGA_API_KEY_PROPERTY,
     DOOR_NOTIFICATION_CONFIG.LINE_TOKEN_PROPERTY,
     DOOR_NOTIFICATION_CONFIG.ADMIN_ACCOUNT_PROPERTY,
     DOOR_NOTIFICATION_CONFIG.ADMIN_PASSWORD_PROPERTY

@@ -15,6 +15,7 @@ export function useCreateBooking() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: queryKeys.bookings.mine })
       qc.invalidateQueries({ queryKey: queryKeys.studios.all })
+      qc.invalidateQueries({ queryKey: ['booking-scene-time-slots'] })
     },
   })
 }

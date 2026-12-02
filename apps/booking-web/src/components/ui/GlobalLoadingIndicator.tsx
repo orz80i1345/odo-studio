@@ -35,7 +35,7 @@ export function GlobalLoadingIndicator() {
       <div className="absolute inset-x-0 top-0 h-1 overflow-hidden bg-brand/15">
         <div className="network-loading-bar h-full w-1/2 rounded-full bg-brand" />
       </div>
-      <div className="absolute bottom-5 right-5 flex items-center gap-2.5 rounded-full border border-line bg-surface/95 px-4 py-2.5 text-sm text-ink-2 shadow-raised backdrop-blur-md">
+      <div className="absolute bottom-5 right-5 flex items-center gap-2.5 rounded-sm border border-line bg-surface/95 px-4 py-2.5 text-sm text-ink-2 shadow-raised backdrop-blur-md">
         <Spinner className="size-4" />
         <span>資料載入中…</span>
       </div>

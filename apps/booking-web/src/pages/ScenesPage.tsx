@@ -80,7 +80,7 @@ function SceneRow({ scene, price, priority }: { scene: Scene; price?: number; pr
             ? <SmartImage src={scene.coverUrl} alt={scene.name} priority={priority} />
             : <MediaPlaceholder label="照片整理中" />}
           {photoCount > 1 && (
-            <span className="absolute bottom-4 left-4 rounded-full bg-raised/90 px-3 py-1 text-sm text-ink">
+            <span className="absolute bottom-4 left-4 rounded-sm bg-raised/90 px-3 py-1 text-sm text-ink">
               {photoCount} 張照片
             </span>
           )}
@@ -100,7 +100,7 @@ function SceneRow({ scene, price, priority }: { scene: Scene; price?: number; pr
         {scene.tags.length > 0 && (
           <ul className="mt-5 flex flex-wrap gap-2" aria-label="空間特色">
             {scene.tags.map((tag) => (
-              <li key={tag} className="rounded-full bg-sunken px-3 py-1 text-sm text-ink-2">{tag}</li>
+              <li key={tag} className="rounded-sm bg-sunken px-3 py-1 text-sm text-ink-2">{tag}</li>
             ))}
           </ul>
         )}

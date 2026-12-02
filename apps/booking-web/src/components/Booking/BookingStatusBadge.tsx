@@ -27,7 +27,7 @@ export function BookingStatusBadge({ booking }: { booking: Pick<Booking, 'status
   const text = pendingPay ? '待付款' : label[booking.status]
   const style = pendingPay ? 'bg-warning-subtle text-warning-subtle-ink' : cls[booking.status]
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${style}`}>
+    <span className={`inline-flex items-center rounded-sm px-2.5 py-0.5 text-xs font-medium ${style}`}>
       {text}
     </span>
   )

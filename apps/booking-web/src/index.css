@@ -18,11 +18,33 @@
 
 /* ---------------------------------------------------------------
  * 首頁進場：全站唯一一段「非使用者觸發」的動畫。
- * 滿版影像「起飛」：四邊內縮、底部圓角，露出後方天空藍 → 標題逐行浮出。
+ * 影像淡入 → 格線由上而下、由左而右畫出 → 標題逐行浮出。
  * ------------------------------------------------------------- */
 @keyframes hero-frame {
-  from { clip-path: inset(0 0 0 0 round 0); }
-  to   { clip-path: inset(0 var(--hero-inset, 0.75rem) 0 var(--hero-inset, 0.75rem) round 0 0 var(--hero-round, 3rem) var(--hero-round, 3rem)); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes grid-draw-v {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+@keyframes grid-draw-h {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.grid-line-v {
+  transform-origin: top;
+  animation: grid-draw-v 1100ms var(--ease-out-soft) both;
+  animation-delay: var(--draw-delay, 200ms);
+}
+
+.grid-line-h {
+  transform-origin: left;
+  animation: grid-draw-h 1100ms var(--ease-out-soft) both;
+  animation-delay: var(--draw-delay, 350ms);
 }
 
 @keyframes hero-media {
@@ -46,7 +68,7 @@
 }
 
 .hero-frame {
-  animation: hero-frame 1400ms var(--ease-out-soft) 600ms both;
+  animation: hero-frame 900ms ease-out both;
 }
 
 .hero-media {
@@ -154,6 +176,8 @@ details[open] > .disclosure-panel,
   backdrop-filter: none;
 }
 
+.line-webview .grid-line-v,
+.line-webview .grid-line-h,
 .line-webview .hero-frame,
 .line-webview .hero-media,
 .line-webview .hero-line > span,
@@ -168,6 +192,8 @@ details[open] > .disclosure-panel,
     width: 100%;
   }
 
+  .grid-line-v,
+  .grid-line-h,
   .hero-frame,
   .hero-media,
   .hero-line > span,

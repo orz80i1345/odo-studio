@@ -42,7 +42,7 @@ export function MyBookingsPage() {
           action={
             <Link
               to="/spaces"
-              className="inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
+              className="inline-flex h-11 items-center justify-center rounded-sm bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
             >
               看看空間
             </Link>

@@ -43,7 +43,7 @@ export function Button({ variant = 'primary', size = 'md', className, ...rest }:
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-medium',
+        'inline-flex items-center justify-center gap-2 rounded-sm font-medium',
         'transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.98]',
         'disabled:cursor-not-allowed disabled:active:scale-100',
         variantClass[variant],

@@ -85,7 +85,7 @@ export function BookingSuccessPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/my-bookings"
-              className="inline-flex h-11 items-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on hover:bg-brand-hover"
+              className="inline-flex h-11 items-center rounded-sm bg-brand px-5 text-[0.9375rem] font-medium text-brand-on hover:bg-brand-hover"
             >
               查看我的預約
             </Link>

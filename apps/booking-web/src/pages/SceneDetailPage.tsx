@@ -84,7 +84,7 @@ export function SceneDetailPage() {
             {scene.tags.length > 0 && (
               <ul className="mt-5 flex flex-wrap gap-2" aria-label="空間特色">
                 {scene.tags.map((tag) => (
-                  <li key={tag} className="rounded-full bg-sunken px-3 py-1 text-sm text-ink-2">{tag}</li>
+                  <li key={tag} className="rounded-sm bg-sunken px-3 py-1 text-sm text-ink-2">{tag}</li>
                 ))}
               </ul>
             )}

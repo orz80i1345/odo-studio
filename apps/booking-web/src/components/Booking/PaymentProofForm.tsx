@@ -101,7 +101,7 @@ export function PaymentProofForm({ booking, payment }: PaymentProofFormProps) {
         <button
           type="submit"
           disabled={submitProof.isPending}
-          className="inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover disabled:opacity-50"
+          className="inline-flex h-11 items-center justify-center rounded-sm bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover disabled:opacity-50"
         >
           {submitProof.isPending ? '送出中…' : payment ? '更新匯款資訊' : '送出匯款資訊'}
         </button>

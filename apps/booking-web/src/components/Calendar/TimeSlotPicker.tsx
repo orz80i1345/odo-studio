@@ -364,7 +364,7 @@ export function TimeSlotPicker({
             disabled={!meetsMin}
             onClick={confirm}
             className={cn(
-              'inline-flex h-11 shrink-0 items-center justify-center rounded-full px-5 text-[0.9375rem] font-medium transition-[background-color,color,transform] duration-200 active:scale-[0.98] sm:h-12 sm:px-6',
+              'inline-flex h-11 shrink-0 items-center justify-center rounded-sm px-5 text-[0.9375rem] font-medium transition-[background-color,color,transform] duration-200 active:scale-[0.98] sm:h-12 sm:px-6',
               meetsMin
                 ? 'bg-ink text-ink-on hover:bg-brand-hover sm:bg-raised sm:text-ink sm:hover:bg-surface'
                 : 'cursor-not-allowed bg-sunken text-ink-3 sm:bg-white/10 sm:text-ink-on/40',
@@ -389,7 +389,7 @@ function SlotCell({
         disabled={disabled}
         aria-pressed={selected}
         className={cn(
-          'press-feedback h-11 w-full rounded-full text-sm tabular-nums transition-colors duration-200',
+          'press-feedback h-11 w-full rounded-sm text-sm tabular-nums transition-colors duration-200',
           disabled && 'cursor-not-allowed text-ink-3/70 line-through',
           !disabled && !selected && 'border border-line bg-raised text-ink hover:border-ink',
           !disabled && selected && !isEnd && 'bg-river-subtle text-ink',

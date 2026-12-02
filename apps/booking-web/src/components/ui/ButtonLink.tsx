@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@studio/shared'
 
-type Variant = 'primary' | 'secondary' | 'inverse' | 'ghost' | 'paper' | 'outline-light'
+type Variant = 'primary' | 'secondary' | 'inverse' | 'ghost' | 'paper' | 'outline-light' | 'lime'
 type Size = 'sm' | 'md' | 'lg'
 
 const variantClass: Record<Variant, string> = {
@@ -15,6 +15,7 @@ const variantClass: Record<Variant, string> = {
   ghost: 'text-ink hover:bg-ink/5',
   paper: 'bg-canvas text-ink hover:bg-raised',
   'outline-light': 'border border-white/60 text-white hover:bg-white/10',
+  lime: 'bg-lime text-ink hover:brightness-95',
 }
 
 const sizeClass: Record<Size, string> = {
@@ -25,7 +26,7 @@ const sizeClass: Record<Size, string> = {
 
 export function buttonClass(variant: Variant = 'primary', size: Size = 'md', className?: string) {
   return cn(
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-medium',
     'transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.98]',
     variantClass[variant],
     sizeClass[size],

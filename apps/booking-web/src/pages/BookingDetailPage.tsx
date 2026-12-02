@@ -45,7 +45,7 @@ export function BookingDetailPage() {
         <p className="mt-2 text-sm text-ink-2">請確認你使用的是建立此預約的會員帳號。</p>
         <Link
           to="/my-bookings"
-          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
+          className="mt-6 inline-flex h-11 items-center justify-center rounded-sm bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
         >
           回我的預約
         </Link>
@@ -134,7 +134,7 @@ export function BookingDetailPage() {
               {!user?.lineStatus && (
                 <Link
                   to={`/line/link?bookingId=${booking.id}`}
-                  className="mt-5 inline-flex h-11 items-center rounded-full bg-[#06c755] px-5 text-sm font-medium text-white hover:bg-[#05b64d]"
+                  className="mt-5 inline-flex h-11 items-center rounded-sm bg-[#06c755] px-5 text-sm font-medium text-white hover:bg-[#05b64d]"
                 >
                   綁定 LINE 帳號
                 </Link>
@@ -183,7 +183,7 @@ export function BookingDetailPage() {
                 type="button"
                 onClick={onCancel}
                 disabled={cancel.isPending || hasBookingStarted}
-                className="inline-flex h-11 items-center rounded-full border border-danger bg-transparent px-5 text-sm font-medium text-danger hover:bg-danger hover:text-brand-on disabled:cursor-not-allowed disabled:border-line disabled:bg-sunken disabled:text-ink-3 disabled:opacity-70"
+                className="inline-flex h-11 items-center rounded-sm border border-danger bg-transparent px-5 text-sm font-medium text-danger hover:bg-danger hover:text-brand-on disabled:cursor-not-allowed disabled:border-line disabled:bg-sunken disabled:text-ink-3 disabled:opacity-70"
               >
                 {cancel.isPending ? '處理中…' : hasBookingStarted ? '已超過取消時間' : '取消預約'}
               </button>

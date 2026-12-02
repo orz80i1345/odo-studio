@@ -146,7 +146,7 @@ export function BookingConfirmPage() {
         <p className="mt-2 text-sm text-ink-2">請先回月曆選日期、時段與空間。</p>
         <Link
           to={`/book/${studioIdNum}`}
-          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
+          className="mt-6 inline-flex h-11 items-center justify-center rounded-sm bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
         >
           回到月曆
         </Link>
@@ -161,7 +161,7 @@ export function BookingConfirmPage() {
         <p className="mt-2 text-sm text-ink-2">請回到月曆重新選擇尚未開始的日期與時段。</p>
         <Link
           to={`/book/${studioIdNum}`}
-          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
+          className="mt-6 inline-flex h-11 items-center justify-center rounded-sm bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
         >
           回到月曆
         </Link>
@@ -365,7 +365,7 @@ export function BookingConfirmPage() {
                       setAppliedDiscount(null)
                       setDiscountCode('')
                     }}
-                    className="h-12 rounded-full border border-line-strong px-5 text-[0.9375rem] text-ink transition-colors hover:border-ink"
+                    className="h-12 rounded-sm border border-line-strong px-5 text-[0.9375rem] text-ink transition-colors hover:border-ink"
                   >
                     移除
                   </button>

@@ -96,7 +96,7 @@ export function AccountPage() {
             </Button>
             <Link
               to="/my-bookings"
-              className="ml-auto inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-sunken"
+              className="ml-auto inline-flex h-11 items-center justify-center gap-2 rounded-sm border border-line-strong bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-sunken"
             >
               <CalendarDays className="size-4" />
               查看我的預約
@@ -115,13 +115,13 @@ export function AccountPage() {
                 : '綁定後，可透過 LINE 接收預約通知與門鎖密碼，不需要等到付款完成才能設定。'}
             </p>
             {user?.lineStatus ? (
-              <span className="mt-4 inline-flex h-11 items-center rounded-full border border-[#06c755]/40 bg-white/40 px-4 text-sm font-medium text-[#05883c]">
+              <span className="mt-4 inline-flex h-11 items-center rounded-sm border border-[#06c755]/40 bg-white/40 px-4 text-sm font-medium text-[#05883c]">
                 已綁定
               </span>
             ) : (
               <Link
                 to="/line/link"
-                className="mt-4 inline-flex h-11 items-center rounded-full bg-[#06c755] px-4 text-sm font-medium text-white hover:bg-[#05b64d]"
+                className="mt-4 inline-flex h-11 items-center rounded-sm bg-[#06c755] px-4 text-sm font-medium text-white hover:bg-[#05b64d]"
               >
                 綁定 LINE 帳號
               </Link>

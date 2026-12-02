@@ -156,7 +156,7 @@ export function LineLinkPage() {
         {(state === 'success' || state === 'verified' || state === 'error') && (
           <Link
             to={bookingPath}
-            className="mt-7 inline-flex h-11 items-center rounded-full border border-line-strong px-5 text-[0.9375rem] text-ink-2 hover:bg-sunken hover:text-ink"
+            className="mt-7 inline-flex h-11 items-center rounded-sm border border-line-strong px-5 text-[0.9375rem] text-ink-2 hover:bg-sunken hover:text-ink"
           >
             返回{bookingId ? '預約詳細' : '會員資料'}
           </Link>

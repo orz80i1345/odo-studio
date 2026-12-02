@@ -26,7 +26,7 @@ export function AuthLayout() {
             />
           )}
           <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgb(18_22_25/0.7),rgb(18_22_25/0.1)_60%)]" />
-          <Link to="/" className="relative w-fit rounded-full bg-raised/90 px-4 py-2 text-sm text-ink transition-colors hover:bg-raised">
+          <Link to="/" className="relative w-fit rounded-sm bg-raised/90 px-4 py-2 text-sm text-ink transition-colors hover:bg-raised">
             回到首頁
           </Link>
           <div className="relative">

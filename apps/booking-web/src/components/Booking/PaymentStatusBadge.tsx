@@ -20,7 +20,7 @@ const cls: Record<BookingPaymentStatus, string> = {
 
 export function PaymentStatusBadge({ status }: { status: BookingPaymentStatus }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${cls[status]}`}>
+    <span className={`inline-flex items-center rounded-sm px-2.5 py-0.5 text-xs font-medium ${cls[status]}`}>
       {label[status]}
     </span>
   )

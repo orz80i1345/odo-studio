@@ -156,26 +156,31 @@
   --color-neutral-subtle-ink: var(--neutral-subtle-ink);
 
   /* ---------- 字體 / 圓角 / 陰影 ---------- */
-  --font-sans:    'Instrument Sans', 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
+  --font-sans:    'Geist', 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
   /* 舊頁面仍使用 font-serif；改版後統一導向顯示用無襯線字。 */
-  --font-serif:   'Instrument Sans', 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
+  --font-serif:   'Marcellus', 'Noto Serif TC', ui-serif, Georgia, serif;
   /* 大標題：參考 Legora Sans 的常規字重、緊字距（Legora Sans 為專有字體，改用 Inter Tight） */
-  --font-display: 'Instrument Sans', 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Marcellus', 'Noto Serif TC', ui-serif, Georgia, serif;
 
   --color-river: var(--river);
   --color-river-subtle: var(--river-subtle);
   --color-sun: var(--sun);
-  --color-sky: var(--sky);
-  --color-sky-deep: var(--sky-deep);
-  --color-sky-pale: var(--sky-pale);
-  --color-dusk: var(--dusk);
+  --color-lime: var(--lime);
+  --color-magenta: var(--magenta);
+  --color-pink: var(--pink);
+  --color-blush: var(--blush);
+  --color-mist: var(--mist);
+  --color-khaki: var(--khaki);
+  --color-vermil: var(--vermil);
+  --color-olive: var(--olive);
+  --color-umber: var(--umber);
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.75rem;
-  --radius-media: 2rem;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.125rem;
+  --radius-lg: 0.125rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.25rem;
+  --radius-media: 0px;
 
   --shadow-quiet: 0 1px 2px 0 rgb(30 34 37 / 0.05);
   --shadow-card:  0 1px 2px 0 rgb(30 34 37 / 0.04), 0 0 0 1px rgb(30 34 37 / 0.06);
@@ -192,59 +197,65 @@
 :root {
   color-scheme: light;
 
-  /* demo3「晴空」：河岸午後的天空藍 + 紙色 + 夕陽橘 */
-  --canvas:  #f5f4df;   /* 紙 */
-  --surface: #fbfaee;
+  /* demo3「校隊」：白紙、墨黑、整塊的色票 */
+  --canvas:  #f6f6f4;
+  --surface: #ffffff;
   --raised:  #ffffff;
-  --sunken:  #eae8cf;
+  --sunken:  #ebebe8;
 
-  --ink:    #0e1620;    /* 夜航藍黑 */
-  --ink-2:  #3d4651;
-  --ink-3:  #5c6570;
-  --ink-on: #f5f4df;
+  --ink:    #141414;
+  --ink-2:  #45454a;
+  --ink-3:  #6b6b70;
+  --ink-on: #ffffff;
 
-  --line:        rgb(14 22 32 / 0.12);
-  --line-strong: rgb(14 22 32 / 0.24);
+  --line:        rgb(20 20 20 / 0.14);
+  --line-strong: rgb(20 20 20 / 0.32);
 
-  --sky:          #0a6fd8;  /* 天空藍：品牌主色 */
-  --sky-deep:     #1c3f99;
-  --sky-pale:     #cfe3f7;
-  --dusk:         #ffd9c9;  /* 晚霞粉 */
+  /* 色票（來自河岸：草、晚霞、河面、泥土） */
+  --lime:    #b9e356;
+  --magenta: #8e1250;
+  --pink:    #f3a9d2;
+  --blush:   #ffc6ef;
+  --mist:    #a7c3d4;
+  --khaki:   #aeac84;
+  --vermil:  #f0431c;
+  --olive:   #597020;
+  --umber:   #694102;
 
-  --river:        #0a6fd8;
-  --river-subtle: #dce9f6;
-  --sun:          #e2600f;  /* 夕陽橘 */
+  --river:        #141414;
+  --river-subtle: #e6efd0;
+  --sun:          #f0431c;
 
-  --brand:         #0a6fd8;
-  --brand-hover:   #085fba;
-  --brand-active:  #074f9c;
+  --brand:         #141414;
+  --brand-hover:   #333336;
+  --brand-active:  #000000;
   --brand-on:      #ffffff;
-  --brand-subtle:      #dce9f6;
-  --brand-subtle-ink:  #0b3f78;
-  --brand-ring:    rgb(10 111 216 / 0.35);
+  --brand-subtle:      #e6efd0;
+  --brand-subtle-ink:  #2f3d0c;
+  --brand-ring:    rgb(20 20 20 / 0.3);
 
-  --accent:            #e2600f;
-  --accent-subtle:     #ffe4d6;
-  --accent-subtle-ink: #8a3505;
+  --accent:            #597020;
+  --accent-subtle:     #e6efd0;
+  --accent-subtle-ink: #2f3d0c;
 
-  --success:            #2f7a4b;
-  --success-subtle:     #dcefe2;
-  --success-subtle-ink: #1d4d30;
+  --success:            #4c6a12;
+  --success-subtle:     #e6efd0;
+  --success-subtle-ink: #2f3d0c;
 
-  --warning:            #9a5b06;
-  --warning-subtle:     #f8e7c8;
-  --warning-subtle-ink: #613904;
+  --warning:            #8a5a06;
+  --warning-subtle:     #f5e6c6;
+  --warning-subtle-ink: #5a3a03;
 
-  --danger:            #b3341f;
-  --danger-subtle:     #fadcd4;
-  --danger-subtle-ink: #7a2213;
+  --danger:            #c7310f;
+  --danger-subtle:     #fde0d7;
+  --danger-subtle-ink: #84200a;
 
-  --info:            #0a6fd8;
-  --info-subtle:     #dce9f6;
-  --info-subtle-ink: #0b3f78;
+  --info:            #3f6a85;
+  --info-subtle:     #e1ebf1;
+  --info-subtle-ink: #234154;
 
-  --neutral-subtle:     #eae8cf;
-  --neutral-subtle-ink: #3d4651;
+  --neutral-subtle:     #ebebe8;
+  --neutral-subtle-ink: #45454a;
 }
 
 /* ================================================================
@@ -272,7 +283,8 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -295,4 +307,4 @@ video {
 }
 
 /* 深色底（影像、天空藍）上的 Logo：轉為紙色 */
-.logo-light img { filter: brightness(0) invert(96%) sepia(8%) saturate(420%) hue-rotate(10deg); }
+.logo-light img { filter: brightness(0) invert(1); }

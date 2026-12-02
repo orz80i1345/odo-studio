@@ -25,7 +25,7 @@ export function SceneMultiSelect({ scenes, value, onChange, priceBySceneId }: Pr
             type="button"
             onClick={() => toggle(s.id)}
             className={cn(
-              'inline-flex items-center rounded-full border px-3 py-1 text-sm transition-colors',
+              'inline-flex items-center rounded-sm border px-3 py-1 text-sm transition-colors',
               active
                 ? 'bg-brand-subtle text-brand-subtle-ink border-brand-subtle-ink'
                 : 'bg-surface text-ink-2 border-line hover:border-line-strong',

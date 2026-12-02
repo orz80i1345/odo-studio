@@ -1,16 +1,13 @@
 /* booking-web 入口樣式：主題來自 @studio/shared/theme.css */
 @import '@studio/shared/theme.css';
 
+/* ---------------------------------------------------------------
+ * 全域載入條
+ * ------------------------------------------------------------- */
 @keyframes network-loading-slide {
-  0% {
-    transform: translate3d(-120%, 0, 0) scaleX(0.45);
-  }
-  55% {
-    transform: translate3d(85%, 0, 0) scaleX(0.8);
-  }
-  100% {
-    transform: translate3d(240%, 0, 0) scaleX(0.35);
-  }
+  0% { transform: translate3d(-120%, 0, 0) scaleX(0.45); }
+  55% { transform: translate3d(85%, 0, 0) scaleX(0.8); }
+  100% { transform: translate3d(240%, 0, 0) scaleX(0.35); }
 }
 
 .network-loading-bar {
@@ -19,51 +16,203 @@
   will-change: transform;
 }
 
-/* 捲動進場：短距離上浮，搭配輕微失焦，讓內容自然回到版面位置。 */
-.scroll-reveal {
-  opacity: 0;
-  filter: blur(5px);
-  transform: translate3d(0, var(--reveal-distance, 36px), 0);
-  transition:
-    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 800ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, filter, transform;
+/* ---------------------------------------------------------------
+ * 銅色日光暈：頁面頂部的「日」
+ * ------------------------------------------------------------- */
+.sun-glow {
+  background:
+    radial-gradient(60rem 32rem at 50% -8rem, rgb(224 145 90 / 0.38), transparent 70%),
+    radial-gradient(40rem 30rem at 0% 110%, rgb(140 70 30 / 0.35), transparent 70%);
 }
 
-.scroll-reveal--visible {
-  opacity: 1;
-  filter: blur(0);
-  transform: translate3d(0, 0, 0);
-  will-change: auto;
+/* ---------------------------------------------------------------
+ * 觀景窗：虛線框 + 角落刻度 + 中央準星
+ * ------------------------------------------------------------- */
+.viewfinder {
+  position: relative;
+  outline: 1px dashed rgb(255 237 215 / 0.55);
+  outline-offset: 10px;
 }
 
-/* LINE 內建瀏覽器對 backdrop blur、filter 動畫與持續 will-change 的成本較高。 */
-.line-webview .scroll-reveal,
-.line-webview .scroll-reveal--visible {
-  opacity: 1;
-  filter: none;
-  transform: none;
-  transition: none;
-  will-change: auto;
+.viewfinder-tick {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--ink);
+  pointer-events: none;
 }
 
+/* ---------------------------------------------------------------
+ * 首頁進場（唯一一段非使用者觸發的動畫）
+ * 觀景窗對焦 → 大標逐行浮出 → 錄影點亮起
+ * ------------------------------------------------------------- */
+@keyframes focus-in {
+  0%   { filter: blur(18px) brightness(1.6); transform: scale(1.08); opacity: 0; }
+  60%  { opacity: 1; }
+  100% { filter: blur(0) brightness(1); transform: scale(1); opacity: 1; }
+}
+
+@keyframes frame-in {
+  from { outline-offset: 40px; outline-color: rgb(255 237 215 / 0); }
+  to   { outline-offset: 10px; outline-color: rgb(255 237 215 / 0.55); }
+}
+
+@keyframes rise {
+  from { transform: translate3d(0, 110%, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes rec-blink {
+  0%, 60% { opacity: 1; }
+  80%, 100% { opacity: 0.25; }
+}
+
+.hero-focus {
+  animation: focus-in 1600ms var(--ease-out-soft) both;
+}
+
+.hero-frame-in {
+  animation: frame-in 1400ms var(--ease-out-soft) 300ms both;
+}
+
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.hero-line > span {
+  display: block;
+  animation: rise 1000ms var(--ease-out-soft) both;
+  animation-delay: calc(450ms + var(--line-index, 0) * 120ms);
+}
+
+.hero-fade {
+  animation: fade 800ms ease-out both;
+  animation-delay: var(--fade-delay, 1000ms);
+}
+
+.rec-dot {
+  animation: rec-blink 1.6s steps(1) 1.6s infinite;
+}
+
+/* 捲動時觀景窗放大成滿版（支援 scroll-driven animation 的瀏覽器）
+ * .hero-track 在支援時加高，內部 sticky 舞台固定在畫面上，讓觀景窗有時間展開。 */
+.hero-track { height: auto; }
+
+@supports (animation-timeline: view()) {
+  @keyframes frame-open {
+    from { width: var(--frame-w); height: var(--frame-h); outline-offset: 10px; }
+    to   { width: 100vw; height: 100svh; outline-offset: -1px; outline-color: transparent; }
+  }
+
+  @keyframes ui-out {
+    to { opacity: 0; transform: translate3d(0, -2rem, 0); }
+  }
+
+  .hero-track {
+    height: 210svh;
+    view-timeline-name: --hero;
+  }
+
+  .scroll-open {
+    animation: frame-open linear both;
+    animation-timeline: --hero;
+    animation-range: contain 0% contain 70%;
+  }
+
+  .scroll-fade-out {
+    animation: ui-out linear both;
+    animation-timeline: --hero;
+    animation-range: contain 0% contain 35%;
+  }
+}
+
+.line-webview .hero-track { height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-track { height: auto; }
+}
+
+/* ---------------------------------------------------------------
+ * 使用者觸發的轉場
+ * ------------------------------------------------------------- */
+.disclosure-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms var(--ease-out-soft);
+}
+
+details[open] > .disclosure-panel,
+.disclosure-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.disclosure-panel > div {
+  overflow: hidden;
+}
+
+@keyframes press-in {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+
+.press-feedback[aria-pressed='true'] {
+  animation: press-in 260ms var(--ease-out-soft);
+}
+
+@keyframes dock-in {
+  from { transform: translate3d(0, 110%, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+.dock-in {
+  animation: dock-in 480ms var(--ease-out-soft) both;
+}
+
+.media-zoom img {
+  transition: transform 900ms var(--ease-out-soft);
+}
+
+@media (hover: hover) {
+  .media-zoom:hover img {
+    transform: scale(1.03);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* ---------------------------------------------------------------
+ * LINE 內建瀏覽器：關閉 backdrop blur 與大型動畫
+ * ------------------------------------------------------------- */
 .line-webview .line-webview-no-backdrop {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-/* Mobile 圓柱滾輪會無感搬移重複項目；停用進場效果，避免循環接點閃爍。 */
-@media (max-width: 767px) {
-  .scene-wheel .scroll-reveal,
-  .scene-wheel .scroll-reveal--visible {
-    opacity: 1;
-    filter: none;
-    transform: none;
-    transition: none;
-    will-change: auto;
-  }
+.line-webview .hero-focus,
+.line-webview .hero-frame-in,
+.line-webview .hero-line > span,
+.line-webview .hero-fade,
+.line-webview .scroll-open,
+.line-webview .scroll-fade-out {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,11 +222,20 @@
     width: 100%;
   }
 
-  .scroll-reveal,
-  .scroll-reveal--visible {
-    opacity: 1;
-    filter: none;
-    transform: none;
+  .hero-focus,
+  .hero-frame-in,
+  .hero-line > span,
+  .hero-fade,
+  .rec-dot,
+  .scroll-open,
+  .scroll-fade-out,
+  .dock-in,
+  .press-feedback[aria-pressed='true'] {
+    animation: none;
+  }
+
+  .disclosure-panel,
+  .media-zoom img {
     transition: none;
   }
 }

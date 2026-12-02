@@ -1,255 +1,107 @@
-import { useEffect, useRef } from 'react'
-import { Spinner } from '@studio/shared'
+/**
+ * ScenesPage（demo2）— 空間介紹。
+ * 每個空間是一個大面板：觀景窗照片、空間名稱壓在畫面上；下方依序為價格、說明、特色與預約。
+ */
+import { useMemo } from 'react'
 import { Link } from 'react-router'
-import type { Scene } from '@studio/shared'
+import { Spinner, type Scene } from '@studio/shared'
 import { PageHeader } from '../components/ui/PageHeader'
 import { SmartImage } from '../components/ui/SmartImage'
-import { ScrollReveal } from '../components/ui/ScrollReveal'
+import { MediaPlaceholder } from '../components/ui/MediaPlaceholder'
+import { Viewfinder } from '../components/ui/Viewfinder'
+import { ButtonLink } from '../components/ui/ButtonLink'
 import { useScenes } from '../hooks/useScenes'
-
-const WHEEL_COPY_COUNT = 5
-const WHEEL_CENTER_COPY = Math.floor(WHEEL_COPY_COUNT / 2)
+import { useStudios } from '../hooks/useStudios'
+import { useScenePrices, useStudioBuyoutPrice } from '../hooks/usePricing'
 
 export function ScenesPage() {
   const { data, isLoading } = useScenes()
-  const carouselRef = useRef<HTMLDivElement>(null)
+  const { data: studios } = useStudios()
+  const studio = studios?.items[0]
   const scenes = data?.items ?? []
-  const wheelScenes = Array.from({ length: WHEEL_COPY_COUNT }, (_, copyIndex) => copyIndex).flatMap((copyIndex) =>
-    scenes.map((scene, index) => ({ scene, index, copyIndex })),
+  const sceneIds = scenes.map((scene) => scene.id)
+  const { data: scenePrices } = useScenePrices(sceneIds)
+  const { data: buyoutPrice } = useStudioBuyoutPrice(studio?.id)
+  const priceBySceneId = useMemo(
+    () => new Map((scenePrices ?? []).map((price) => [price.sceneId, price.hourlyPrice])),
+    [scenePrices],
   )
 
-  useEffect(() => {
-    const carousel = carouselRef.current
-    if (!carousel || scenes.length === 0) return
-
-    let animationFrame: number | undefined
-    let scrollIdleTimer: number | undefined
-    let initialized = false
-    let repositioning = false
-
-    const centerScrollTop = (item: HTMLElement) => {
-      const carouselRect = carousel.getBoundingClientRect()
-      const layoutItem = item.parentElement ?? item
-      const itemRect = layoutItem.getBoundingClientRect()
-      const itemTop = itemRect.top - carouselRect.top + carousel.scrollTop
-      return itemTop + itemRect.height / 2 - carousel.clientHeight / 2
-    }
-
-    const updateWheel = () => {
-      animationFrame = undefined
-      const items = carousel.querySelectorAll<HTMLElement>('[data-scene-wheel-item]')
-      if (window.innerWidth >= 768) {
-        items.forEach((item) => {
-          item.style.transform = ''
-          item.style.opacity = ''
-          item.style.zIndex = ''
-        })
-        return
-      }
-
-      const carouselRect = carousel.getBoundingClientRect()
-      const viewportCenter = carouselRect.top + carousel.clientHeight / 2
-      const maxDistance = carousel.clientHeight * 0.62
-
-      items.forEach((item) => {
-        const itemRect = item.getBoundingClientRect()
-        const itemCenter = itemRect.top + itemRect.height / 2
-        const signedDistance = itemCenter - viewportCenter
-        const distance = Math.abs(signedDistance)
-        const proximity = 1 - Math.min(1, distance / maxDistance)
-        const scale = 0.7 + proximity * 0.3
-        const depth = -230 * (1 - proximity)
-        const rotation = Math.max(-34, Math.min(34, (signedDistance / maxDistance) * -34))
-        item.style.transform = `translate3d(0, 0, ${depth}px) rotateX(${rotation}deg) scale(${scale})`
-        item.style.opacity = String(0.36 + proximity * 0.64)
-        item.style.zIndex = String(Math.round(proximity * 100))
-      })
-    }
-
-    const requestUpdate = () => {
-      if (animationFrame !== undefined) return
-      animationFrame = window.requestAnimationFrame(updateWheel)
-    }
-
-    const recenterWheel = () => {
-      if (!initialized || repositioning || window.innerWidth >= 768) return
-
-      const items = Array.from(carousel.querySelectorAll<HTMLElement>('[data-scene-wheel-item]'))
-      const carouselRect = carousel.getBoundingClientRect()
-      const viewportCenter = carouselRect.top + carousel.clientHeight / 2
-      const currentItem = items.reduce<HTMLElement | null>((closest, item) => {
-        const rect = item.getBoundingClientRect()
-        const distance = Math.abs(rect.top + rect.height / 2 - viewportCenter)
-        if (!closest) return item
-        const closestRect = closest.getBoundingClientRect()
-        const closestDistance = Math.abs(closestRect.top + closestRect.height / 2 - viewportCenter)
-        return distance < closestDistance ? item : closest
-      }, null)
-
-      if (!currentItem) return
-      const currentCopy = Number(currentItem.dataset.wheelCopy)
-      const currentIndex = currentItem.dataset.wheelIndex
-      if (currentCopy === WHEEL_CENTER_COPY || currentIndex === undefined) return
-
-      const targetItem = carousel.querySelector<HTMLElement>(
-        `[data-wheel-copy="${WHEEL_CENTER_COPY}"][data-wheel-index="${currentIndex}"]`,
-      )
-      if (!targetItem) return
-
-      const offset = centerScrollTop(targetItem) - centerScrollTop(currentItem)
-      if (Math.abs(offset) < 1) return
-
-      repositioning = true
-      items.forEach((item) => {
-        item.style.transition = 'none'
-      })
-      carousel.style.scrollSnapType = 'none'
-      carousel.scrollTop += offset
-      updateWheel()
-
-      window.requestAnimationFrame(() => {
-        items.forEach((item) => {
-          item.style.transition = ''
-        })
-        carousel.style.scrollSnapType = ''
-        repositioning = false
-      })
-    }
-
-    const handleScroll = () => {
-      requestUpdate()
-      if (repositioning) return
-      if (scrollIdleTimer !== undefined) window.clearTimeout(scrollIdleTimer)
-      scrollIdleTimer = window.setTimeout(recenterWheel, 140)
-    }
-
-    const handleScrollEnd = () => {
-      if (scrollIdleTimer !== undefined) window.clearTimeout(scrollIdleTimer)
-      scrollIdleTimer = undefined
-      recenterWheel()
-    }
-
-    const initializeWheel = () => {
-      if (window.innerWidth < 768) {
-        const middleFirst = carousel.querySelector<HTMLElement>(
-          `[data-wheel-copy="${WHEEL_CENTER_COPY}"][data-wheel-index="0"]`,
-        )
-        if (middleFirst) carousel.scrollTop = centerScrollTop(middleFirst)
-      }
-      initialized = true
-      requestUpdate()
-    }
-
-    carousel.addEventListener('scroll', handleScroll, { passive: true })
-    carousel.addEventListener('scrollend', handleScrollEnd)
-    window.addEventListener('resize', requestUpdate)
-    const initializeFrame = window.requestAnimationFrame(initializeWheel)
-
-    return () => {
-      carousel.removeEventListener('scroll', handleScroll)
-      carousel.removeEventListener('scrollend', handleScrollEnd)
-      window.removeEventListener('resize', requestUpdate)
-      window.cancelAnimationFrame(initializeFrame)
-      if (scrollIdleTimer !== undefined) window.clearTimeout(scrollIdleTimer)
-      if (animationFrame !== undefined) window.cancelAnimationFrame(animationFrame)
-    }
-  }, [scenes.length])
-
   return (
-    <div className="md:space-y-24">
-      <div className="hidden md:block">
-        <PageHeader
-          eyebrow="01 / Spaces"
-          title="空間介紹"
-          subtitle="每個空間保留不同的光線、材質與比例。預約時可以選擇單一空間，或選擇包場保留整個場地。"
-        />
-      </div>
-      {isLoading && <div className="py-16 text-center"><Spinner /></div>}
-      <div
-        ref={carouselRef}
-        aria-label="空間滾輪選單"
-        className="scene-wheel -mx-5 flex h-[76svh] snap-y snap-mandatory flex-col gap-4 overflow-y-auto overscroll-contain px-5 py-[13svh] [perspective:950px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:block md:h-auto md:space-y-28 md:overflow-visible md:px-0 md:py-0 md:[perspective:none]"
-      >
-        {wheelScenes.map(({ scene, index, copyIndex }) => (
-          <SceneFeature
-            key={`${copyIndex}-${scene.id}`}
+    <div>
+      <PageHeader
+        title="空間介紹"
+        subtitle="每個空間有不同的光線、材質與比例。可以只預約其中一個，也可以包場保留整層樓。"
+      />
+
+      {isLoading && <div className="py-20 text-center"><Spinner /></div>}
+
+      <div className="mt-14 space-y-20 md:mt-20 md:space-y-32">
+        {scenes.map((scene, index) => (
+          <ScenePanel
+            key={scene.id}
             scene={scene}
             index={index}
-            copyIndex={copyIndex}
+            price={priceBySceneId.get(scene.id) ?? studio?.defaultHourlyPrice}
           />
         ))}
       </div>
+
+      {studio && scenes.length > 1 && (
+        <section className="mt-24 border border-dashed border-line-strong p-6 md:mt-32 md:flex md:items-end md:justify-between md:p-10">
+          <div>
+            <h2 className="text-5xl font-extrabold leading-none tracking-[-0.05em] text-ink md:text-7xl">包場</h2>
+            <p className="mt-4 max-w-lg text-ink-2 md:text-lg">
+              保留全部 {scenes.length} 個空間，適合需要完整動線、多組場景切換或大型團隊的拍攝。
+            </p>
+          </div>
+          <div className="mt-8 flex flex-col gap-4 md:mt-0 md:items-end">
+            <p className="text-ink-2">
+              <span className="text-3xl font-extrabold tabular-nums text-ink">NT$ {(buyoutPrice?.hourlyPrice ?? studio.defaultHourlyPrice).toLocaleString()}</span> / 小時
+            </p>
+            <ButtonLink to={`/book/${studio.id}?scenes=${sceneIds.join(',')}`} className="w-full font-bold sm:w-auto">預約包場</ButtonLink>
+          </div>
+        </section>
+      )}
     </div>
   )
 }
 
-function SceneFeature({ scene, index, copyIndex }: { scene: Scene; index: number; copyIndex: number }) {
-  const reversed = index % 2 === 1
-  const duplicateDesktopClass = copyIndex === WHEEL_CENTER_COPY ? '' : 'md:hidden'
-  const tabIndex = copyIndex === WHEEL_CENTER_COPY ? undefined : -1
+function ScenePanel({ scene, index, price }: { scene: Scene; index: number; price?: number }) {
   return (
-    <ScrollReveal
-      className={`h-[50svh] min-h-[24rem] max-h-[32rem] shrink-0 snap-center md:h-auto md:min-h-0 md:max-h-none md:snap-none ${duplicateDesktopClass}`}
-      distance={48}
-    >
-      <article
-        data-scene-wheel-item
-        data-wheel-copy={copyIndex}
-        data-wheel-index={index}
-        aria-hidden={copyIndex === WHEEL_CENTER_COPY ? undefined : true}
-        className="relative grid h-full origin-center grid-rows-[minmax(0,1fr)_auto] overflow-hidden border border-line bg-surface shadow-card transition-[opacity,transform] duration-150 ease-out will-change-transform md:h-auto md:grid-cols-[1.05fr_0.95fr] md:grid-rows-none md:items-center md:gap-14 md:overflow-visible md:border-x-0 md:border-b-0 md:border-t md:bg-transparent md:pt-10 md:shadow-none md:transition-none md:will-change-auto"
-      >
-        <div className={reversed ? 'md:order-2' : undefined}>
-          <Link to={`/spaces/${scene.id}`} tabIndex={tabIndex} aria-label={`查看更多 ${scene.name} 照片`} className="group block h-full">
-            <div
-              className="relative h-full min-h-0 overflow-hidden bg-sunken md:aspect-[3/4] md:h-auto"
-            >
-              {scene.coverUrl && (
-                <SmartImage
-                  src={scene.coverUrl}
-                  alt={scene.name}
-                  priority={copyIndex === WHEEL_CENTER_COPY && index < 2}
-                  className="transition-transform duration-[1200ms] ease-out group-hover:scale-[1.025]"
-                />
-              )}
-            </div>
-          </Link>
-        </div>
-        <div className="max-w-md p-4 md:p-0">
-          <p className="text-[10px] uppercase tracking-[0.32em] text-ink-3">
-            Space {String(index + 1).padStart(2, '0')}
+    <article>
+      <Link to={`/spaces/${scene.id}`} aria-label={`查看 ${scene.name} 的照片`} className="media-zoom block">
+        <Viewfinder label={`No.${index + 1}`} reticle={false} className="aspect-[4/5] bg-sunken md:aspect-[16/9]">
+          {scene.coverUrl
+            ? <SmartImage src={scene.coverUrl} alt={scene.name} priority={index < 2} />
+            : <MediaPlaceholder />}
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgb(26_21_18/0.7),transparent_55%)]" />
+          <p className="absolute bottom-10 left-5 text-[18vw] font-extrabold leading-[0.85] tracking-[-0.06em] text-cream md:bottom-12 md:left-8 md:text-[9vw]">
+            {scene.name}
           </p>
-          <h2 className="mt-2 font-serif text-3xl font-medium leading-none text-ink md:mt-5 md:text-6xl md:leading-[0.98]">{scene.name}</h2>
-          {scene.description && (
-            <p className="mt-3 line-clamp-2 text-xs leading-5 text-ink-2 md:mt-6 md:line-clamp-none md:text-sm md:leading-8">{scene.description}</p>
-          )}
+        </Viewfinder>
+      </Link>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-[1fr_1.2fr_auto] md:items-start md:gap-10">
+        <p className="text-ink-2">
+          <span className="text-3xl font-extrabold tabular-nums text-ink">{price !== undefined ? `NT$ ${price.toLocaleString()}` : ''}</span> / 小時
+        </p>
+        <div>
+          <h2 className="sr-only">{scene.name}</h2>
+          {scene.description && <p className="max-w-md text-ink-2">{scene.description}</p>}
           {scene.tags.length > 0 && (
-            <div className="mt-7 hidden flex-wrap gap-x-4 gap-y-2 md:flex">
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="空間特色">
               {scene.tags.map((tag) => (
-                <span key={tag} className="border-b border-line text-[11px] uppercase tracking-[0.18em] text-ink-3">
-                  {tag}
-                </span>
+                <li key={tag} className="rounded-full border border-dashed border-line-strong px-3 py-1 text-sm text-ink-2">{tag}</li>
               ))}
-            </div>
+            </ul>
           )}
-          <div className="mt-4 flex flex-col items-start gap-2 md:mt-9 md:gap-4">
-            <Link
-              to={`/book/${scene.studioId}?scenes=${scene.id}`}
-              tabIndex={tabIndex}
-              className="inline-flex border-b border-line-strong pb-1 text-xs uppercase tracking-[0.22em] text-ink-2 transition-colors duration-500 hover:border-ink hover:text-ink"
-            >
-              Booking →
-            </Link>
-            <Link
-              to={`/spaces/${scene.id}`}
-              tabIndex={tabIndex}
-              className="inline-flex border-b border-line-strong pb-1 text-xs uppercase tracking-[0.22em] text-ink-2 transition-colors duration-500 hover:border-ink hover:text-ink"
-            >
-              More →
-            </Link>
-          </div>
         </div>
-      </article>
-    </ScrollReveal>
+        <div className="grid grid-cols-2 gap-3 md:flex">
+          <ButtonLink to={`/book/${scene.studioId}?scenes=${scene.id}`} className="font-bold">預約這個空間</ButtonLink>
+          <ButtonLink to={`/spaces/${scene.id}`} variant="secondary" className="font-bold">看照片</ButtonLink>
+        </div>
+      </div>
+    </article>
   )
 }

@@ -6,7 +6,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 export function PrivacyPage() {
   return (
     <div className="space-y-10">
-      <PageHeader eyebrow="Privacy" title="隱私權政策" subtitle="最後更新於 2026 年 1 月。" />
+      <PageHeader title="隱私權政策" subtitle="最後更新於 2026 年 1 月。" />
       <article className="prose max-w-none space-y-8 text-ink-2">
         <Section title="1. 我們收集的資料">
           註冊會員或建立預約時，我們會收集你的姓名、聯絡電話、Email、以及必要的預約資訊（日期、時段、備註）。這些資料僅用於與你聯繫、履行預約、以及必要的財務憑證。
@@ -31,7 +31,7 @@ export function PrivacyPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="font-serif text-xl text-ink">{title}</h2>
+      <h2 className="font-medium text-xl text-ink">{title}</h2>
       <p className="mt-3 leading-relaxed">{children}</p>
     </section>
   )

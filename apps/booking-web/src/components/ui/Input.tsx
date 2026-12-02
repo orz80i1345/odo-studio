@@ -15,10 +15,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <input
       ref={ref}
       className={cn(
-        'block w-full rounded-lg bg-surface px-3 py-2 text-sm text-ink',
+        'block h-12 w-full rounded-xl bg-raised px-4 text-base text-ink transition-[border-color,box-shadow] duration-200',
         'border border-line hover:border-line-strong',
         'placeholder:text-ink-3',
-        'focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none',
+        'focus:border-river focus:ring-4 focus:ring-river/15 focus:outline-none',
         'disabled:bg-sunken disabled:text-ink-3 disabled:cursor-not-allowed',
         invalid && 'border-danger focus:border-danger focus:ring-danger/25',
         className,
@@ -39,10 +39,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     <textarea
       ref={ref}
       className={cn(
-        'block w-full rounded-lg bg-surface px-3 py-2 text-sm text-ink',
+        'block w-full rounded-xl bg-raised px-4 py-3 text-base text-ink transition-[border-color,box-shadow] duration-200',
         'border border-line hover:border-line-strong',
         'placeholder:text-ink-3 min-h-[6rem]',
-        'focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none',
+        'focus:border-river focus:ring-4 focus:ring-river/15 focus:outline-none',
         invalid && 'border-danger focus:border-danger focus:ring-danger/25',
         className,
       )}

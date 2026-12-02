@@ -121,12 +121,12 @@ export function RegisterPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl text-ink">建立會員</h1>
-      <p className="mt-2 text-sm text-ink-2">
-        已有帳號？<Link to={`/login?next=${encodeURIComponent(next)}`} className="text-accent-subtle-ink hover:text-ink underline underline-offset-4">登入</Link>
+      <h1 className="text-4xl font-extrabold text-ink">註冊會員</h1>
+      <p className="mt-3 text-ink-2">
+        已有帳號？<Link to={`/login?next=${encodeURIComponent(next)}`} className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">登入</Link>
       </p>
 
-      <form onSubmit={onSubmit} className="mt-8 space-y-4">
+      <form onSubmit={onSubmit} className="mt-10 space-y-5">
         <Field label="姓名" htmlFor="displayName" error={errors.displayName?.message} required>
           <Input id="displayName" autoComplete="name" invalid={!!errors.displayName} {...register('displayName')} />
         </Field>
@@ -186,12 +186,12 @@ export function RegisterPage() {
           </Field>
         )}
         {isEmailVerified && (
-          <p className="rounded-md bg-success-subtle px-3 py-2 text-sm text-success-subtle-ink">
+          <p className="rounded-xl bg-success-subtle px-3 py-2 text-sm text-success-subtle-ink">
             Email 已驗證，可以繼續完成註冊。
           </p>
         )}
         {verificationError && (
-          <p className="rounded-md bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-ink">
+          <p className="rounded-xl bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-ink">
             {verificationError}
           </p>
         )}
@@ -206,11 +206,12 @@ export function RegisterPage() {
           願意收到河日的活動與新場地訊息
         </label>
         {serverError && (
-          <p className="rounded-md bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-ink">{serverError}</p>
+          <p className="rounded-xl bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-ink">{serverError}</p>
         )}
         <Button
           type="submit"
-          className="w-full bg-ink text-ink-on hover:bg-accent-subtle-ink active:bg-ink"
+          size="lg"
+          className="mt-2 w-full"
           disabled={isSubmitting || !isEmailVerified}
         >
           {isSubmitting ? '註冊中…' : '註冊'}

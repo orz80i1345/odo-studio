@@ -58,39 +58,41 @@ export function MonthCalendar({ studioId, yearMonth, onChangeMonth, selectedDate
   }
 
   return (
-    <div className="border-y border-line">
+    <div className="rounded-2xl bg-surface p-3 sm:p-5 md:p-6">
       {/* header：月份切換 */}
-      <div className="flex items-center justify-between border-b border-line py-6">
-        <button
-          type="button"
-          onClick={() => goto(-1)}
-          className="p-2 text-ink-2 transition-colors duration-500 hover:text-ink"
-          aria-label="上個月"
-        >
-          <ChevronLeft className="size-4" />
-        </button>
-        <div className="font-serif text-4xl text-ink">{format(monthStart, 'yyyy 年 M 月')}</div>
-        <button
-          type="button"
-          onClick={() => goto(1)}
-          className="p-2 text-ink-2 transition-colors duration-500 hover:text-ink"
-          aria-label="下個月"
-        >
-          <ChevronRight className="size-4" />
-        </button>
+      <div className="flex items-center justify-between px-1 pb-4 sm:pb-5">
+        <h2 className="text-xl font-extrabold tabular-nums text-ink md:text-2xl" aria-live="polite">
+          {format(monthStart, 'yyyy 年 M 月')}
+        </h2>
+        <div className="flex gap-1">
+          <button
+            type="button"
+            onClick={() => goto(-1)}
+            className="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-ink"
+            aria-label="上個月"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => goto(1)}
+            className="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-ink"
+            aria-label="下個月"
+          >
+            <ChevronRight className="size-4" />
+          </button>
+        </div>
       </div>
 
       {/* 週工作日列 */}
-      <div className="grid grid-cols-7 border-b border-line text-center text-[11px] uppercase tracking-[0.2em] text-ink-3">
-        {WEEKDAYS.map((w, i) => (
-          <div key={w} className={cn('py-2', (i === 0 || i === 6) && 'text-ink-2')}>
-            {w}
-          </div>
+      <div className="grid grid-cols-7 pb-2 text-center text-sm text-ink-3">
+        {WEEKDAYS.map((w) => (
+          <div key={w} aria-hidden="true">{w}</div>
         ))}
       </div>
 
       {/* 日格 */}
-      <div className="grid grid-cols-7">
+      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
         {trimmed.map((d, i) => {
           if (!d) return <div key={i} />
           const iso = format(d, 'yyyy-MM-dd')
@@ -124,21 +126,19 @@ export function MonthCalendar({ studioId, yearMonth, onChangeMonth, selectedDate
       </div>
 
       {/* 圖例 */}
-      <div className="flex flex-wrap items-center gap-4 border-t border-line py-4 text-xs text-ink-3">
-        <Legend swatch="bg-brand-subtle" label="可預約" />
-        <Legend swatch="bg-neutral-subtle" label="已滿" />
-        <Legend swatch="bg-neutral-subtle" label="公休" />
-        <Legend swatch="bg-neutral-subtle" label="已過" />
-        <span className="ml-auto">週末以較深底色標示；今日以邊框標示。</span>
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm text-ink-3">
+        <Legend swatch="bg-river" label="有空檔" />
+        <Legend swatch="bg-line-strong" label="已滿或公休" />
+        <Legend swatch="bg-sun" label="今天" ring />
       </div>
     </div>
   )
 }
 
-function Legend({ swatch, label }: { swatch: string; label: string }) {
+function Legend({ swatch, label, ring }: { swatch: string; label: string; ring?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={cn('inline-block size-3', swatch)} />
+    <span className="inline-flex items-center gap-2">
+      <span className={cn('inline-block size-2 rounded-full', swatch, ring && 'ring-2 ring-sun/30')} />
       {label}
     </span>
   )
@@ -159,49 +159,55 @@ interface DayCellProps {
 }
 
 function DayCell({
-  dayNumber, inMonth, isToday, isPast, isWeekend, selected, disabled, loading, day, onClick,
+  iso, dayNumber, inMonth, isToday, isPast, selected, disabled, loading, day, onClick,
 }: DayCellProps) {
-  const base = 'relative border-b border-r border-line px-3 py-3 min-h-[96px] text-left transition-colors duration-500'
-  const state = day?.isClosed
-    ? 'bg-neutral-subtle text-ink-3 cursor-not-allowed'
-    : disabled
-    ? 'bg-neutral-subtle text-ink-3 cursor-not-allowed'
-    : selected
-      ? 'bg-brand-subtle text-brand-subtle-ink ring-1 ring-inset ring-brand'
-      : day && day.availableCount > 0
-        ? 'bg-surface hover:bg-brand-subtle hover:text-brand-subtle-ink cursor-pointer'
-        : 'bg-surface hover:bg-sunken cursor-pointer'
+  const available = !!day && !day.isClosed && day.availableCount > 0 && !isPast
+  const status = loading
+    ? '載入中'
+    : isPast
+      ? '已過'
+      : !day
+        ? ''
+        : day.isClosed
+          ? '公休'
+          : day.availableCount === 0
+            ? '已滿'
+            : `剩 ${day.availableCount}`
+  const holiday = !!day && !day.isClosed && !!day.priceMultiplier && day.priceMultiplier > 1
 
   return (
     <button
       type="button"
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
+      aria-pressed={selected}
+      aria-label={`${iso}${status ? `，${status}` : ''}${holiday ? '，假日價' : ''}`}
       className={cn(
-        base, state,
-        !inMonth && 'opacity-40',
-        isWeekend && !selected && !disabled && 'bg-sunken/60',
+        'press-feedback relative flex aspect-square min-h-11 flex-col items-center justify-center rounded-xl text-center transition-colors duration-200 sm:aspect-auto sm:h-20 sm:items-start sm:justify-between sm:p-2.5 sm:text-left md:h-24',
+        !inMonth && 'invisible',
+        selected && 'bg-ink text-ink-on',
+        !selected && available && 'bg-raised text-ink hover:bg-river-subtle',
+        !selected && !available && 'text-ink-3/70',
+        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
       )}
     >
-      <div className="flex items-baseline justify-between">
-        <span className={cn('text-2xl font-normal', isToday && 'border-b border-brand')}>{dayNumber}</span>
-        {loading ? (
-          <span className="text-[10px] text-ink-3">…</span>
-        ) : isPast ? (
-          <span className="text-[10px] text-ink-3">已過</span>
-        ) : day ? (
-          day.isClosed ? (
-            <span className="text-[10px] text-ink-3">公休</span>
-          ) : (
-            <span className="text-[10px] text-ink-3">{day.availableCount}/{day.totalCount}</span>
-          )
-        ) : null}
-      </div>
-      {day && !day.isClosed && day.priceMultiplier && day.priceMultiplier > 1 && (
-        <span className="absolute bottom-1 right-1.5 text-[10px] text-warning-subtle-ink">
-          假日
-        </span>
-      )}
+      <span className={'relative text-base tabular-nums sm:text-lg'}>
+        {dayNumber}
+        {isToday && (
+          <span aria-hidden="true" className="absolute -right-2 top-0 size-1.5 rounded-full bg-sun" />
+        )}
+      </span>
+      {/* 手機：以圓點表示有空檔；平板以上：顯示文字狀態 */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'mt-1 size-1 rounded-full sm:hidden',
+          available ? (selected ? 'bg-ink-on' : 'bg-river') : 'bg-transparent',
+        )}
+      />
+      <span aria-hidden="true" className={cn('hidden text-xs sm:block', selected ? 'text-ink-on/80' : available ? 'text-river' : 'text-ink-3')}>
+        {status}{holiday ? '，假日' : ''}
+      </span>
     </button>
   )
 }

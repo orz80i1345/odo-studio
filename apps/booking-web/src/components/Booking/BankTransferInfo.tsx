@@ -17,7 +17,7 @@ interface Props {
 export function BankTransferInfo({ bankAccount, amount, bookingNumber, amountLabel = '應付金額' }: Props) {
   return (
     <div className="rounded-xl border border-line bg-accent-subtle/60 p-6">
-      <h3 className="font-serif text-lg text-ink">匯款資訊</h3>
+      <h3 className="font-medium text-lg text-ink">匯款資訊</h3>
       <p className="mt-1 text-sm text-ink-2">
         請於 24 小時內完成匯款，並於「我的預約」中回報末 5 碼。
       </p>

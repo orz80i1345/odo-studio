@@ -21,9 +21,9 @@ export function StudioCard({ studio, priority = false, delay = 0 }: { studio: St
           )}
         </div>
         <div className="border-b border-line py-5">
-          <h3 className="font-serif text-3xl leading-tight text-ink">{studio.name}</h3>
+          <h3 className="font-extrabold text-3xl leading-tight text-ink">{studio.name}</h3>
           <p className="mt-4 line-clamp-2 max-w-xl text-sm leading-7 text-ink-2">{studio.description}</p>
-          <div className="mt-6 flex items-baseline justify-between gap-4 text-[11px] uppercase tracking-[0.16em] text-ink-3">
+          <div className="mt-6 flex items-baseline justify-between gap-4 text-sm text-ink-3">
             <span>{studio.areaPing} 坪 · {studio.floor}</span>
             <span className="text-ink-2">起 NT$ {studio.defaultHourlyPrice.toLocaleString()} / 時</span>
           </div>

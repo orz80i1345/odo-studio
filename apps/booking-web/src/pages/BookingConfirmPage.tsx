@@ -35,6 +35,8 @@ import { useScenePrices, useStudioBuyoutPrice } from '../hooks/usePricing'
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../lib'
 import { PageHeader } from '../components/ui/PageHeader'
+import { BookingSteps } from '../components/Booking/BookingSteps'
+import { ChevronLeft } from 'lucide-react'
 import { Field } from '../components/ui/Field'
 import { Input, Textarea } from '../components/ui/Input'
 import { BookingSummary } from '../components/Booking/BookingSummary'
@@ -139,12 +141,12 @@ export function BookingConfirmPage() {
 
   if (!startAt || !endAt || selectedSceneIds.length === 0) {
     return (
-      <div className="mx-auto max-w-md rounded-xl border border-line bg-surface p-8 text-center">
-        <p className="font-serif text-xl text-ink">尚未選擇時段</p>
+      <div className="mx-auto max-w-md rounded-2xl bg-surface p-8 text-center">
+        <p className="font-medium text-xl text-ink">尚未選擇時段</p>
         <p className="mt-2 text-sm text-ink-2">請先回月曆選日期、時段與空間。</p>
         <Link
           to={`/book/${studioIdNum}`}
-          className="mt-6 inline-flex h-10 items-center rounded-lg bg-brand px-5 text-sm font-medium text-brand-on hover:bg-brand-hover"
+          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
         >
           回到月曆
         </Link>
@@ -154,12 +156,12 @@ export function BookingConfirmPage() {
 
   if (isPastIsoDateTime(startAt)) {
     return (
-      <div className="mx-auto max-w-md rounded-xl border border-line bg-neutral-subtle p-8 text-center">
-        <p className="font-serif text-xl text-ink">此預約時段已經過</p>
+      <div className="mx-auto max-w-md rounded-2xl bg-surface p-8 text-center">
+        <p className="font-medium text-xl text-ink">此預約時段已經過</p>
         <p className="mt-2 text-sm text-ink-2">請回到月曆重新選擇尚未開始的日期與時段。</p>
         <Link
           to={`/book/${studioIdNum}`}
-          className="mt-6 inline-flex h-10 items-center rounded-lg bg-brand px-5 text-sm font-medium text-brand-on hover:bg-brand-hover"
+          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
         >
           回到月曆
         </Link>
@@ -242,37 +244,63 @@ export function BookingConfirmPage() {
     }
   }
 
+  const summaryNode = (
+    <BookingSummary
+      studio={studio}
+      startAt={startAt}
+      endAt={endAt}
+      totalPrice={pricePreview?.totalPrice}
+      sceneNames={sceneNames}
+      extraRows={[
+        ...(pricePreview ? [{ label: bookingMode === 'buyout' ? '包場單價' : '每小時計價', value: `NT$ ${pricePreview.hourlyPrice.toLocaleString()} / 小時` }] : []),
+        ...(pricePreview ? [{ label: '場地費用', value: `NT$ ${pricePreview.studioSubtotal.toLocaleString()}` }] : []),
+        ...(pricePreview && pricePreview.equipmentTotal > 0 ? [{ label: '器材租借', value: `NT$ ${pricePreview.equipmentTotal.toLocaleString()}` }] : []),
+        ...(pricePreview ? [{ label: '原價', value: `NT$ ${pricePreview.subtotal.toLocaleString()}` }] : []),
+        ...(appliedDiscount && pricePreview
+          ? [{ label: `折扣 ${appliedDiscount.code}`, value: `- NT$ ${pricePreview.discountAmount.toLocaleString()}` }]
+          : []),
+      ]}
+    />
+  )
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-10 md:space-y-12">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link
+          to={`/book/${studioIdNum}`}
+          className="-ml-1 inline-flex items-center gap-1 text-[0.9375rem] text-ink-2 transition-colors hover:text-ink"
+        >
+          <ChevronLeft className="size-4" aria-hidden="true" />
+          重新選擇時段
+        </Link>
+        <BookingSteps current={1} />
+      </div>
       <PageHeader
-        eyebrow={`預約 · ${studio.name}`}
+        eyebrow={studio.name}
         title="確認資料並送出"
         subtitle="預約建立後會前往綠界付款，完成付款即可確認檔期。"
-        actions={
-          <Link
-            to={`/book/${studioIdNum}`}
-            className="text-sm text-ink-2 hover:text-ink"
-          >
-            ← 重新選擇時段
-          </Link>
-        }
       />
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        {/* 手機：先看摘要再填表 */}
+        <aside className="h-fit lg:sticky lg:top-24 lg:order-2">
+          {summaryNode}
+        </aside>
+
         {/* 表單 */}
-        <form onSubmit={onSubmit} className="min-w-0 space-y-8 border-y border-line py-8">
-          <section className="space-y-4">
-            <h3 className="font-serif text-lg text-ink">聯絡資料</h3>
-            <dl className="grid gap-3 border-y border-line py-4 text-sm sm:grid-cols-3">
+        <form onSubmit={onSubmit} className="min-w-0 space-y-4 lg:order-1">
+          <section className="space-y-4 rounded-2xl bg-surface p-5 md:p-6">
+            <h3 className="font-medium text-lg text-ink">聯絡資料</h3>
+            <dl className="grid gap-4 text-[0.9375rem] sm:grid-cols-3">
               <ContactRow label="姓名" value={user?.displayName ?? '尚未設定'} />
               <ContactRow label="電話" value={user?.phone ?? '尚未設定'} />
               <ContactRow label="Email" value={user?.email ?? '尚未設定'} />
             </dl>
           </section>
 
-          <section className="space-y-4 border-t border-line pt-8">
+          <section className="space-y-4 rounded-2xl bg-surface p-5 md:p-6">
             <div>
-              <h3 className="font-serif text-lg text-ink">器材租借（選填）</h3>
+              <h3 className="font-medium text-lg text-ink">器材租借（選填）</h3>
               <p className="mt-1 text-sm text-ink-3">每項器材同一時段只能租借一次；已被租借的器材會無法選擇。</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -290,12 +318,12 @@ export function BookingConfirmPage() {
                       )
                     }}
                     className={[
-                      'min-h-24 border p-4 text-left transition-colors',
+                      'min-h-24 rounded-xl border p-4 text-left transition-colors duration-200',
                       unavailable
-                        ? 'cursor-not-allowed border-line bg-sunken text-ink-3 opacity-60'
+                        ? 'cursor-not-allowed border-transparent bg-sunken text-ink-3 opacity-70'
                         : selected
-                          ? 'border-brand bg-brand-subtle text-brand-subtle-ink'
-                          : 'border-line bg-sunken text-ink-2 hover:border-line-strong hover:text-ink',
+                          ? 'border-ink bg-raised text-ink'
+                          : 'border-line text-ink-2 hover:border-line-strong hover:text-ink',
                     ].join(' ')}
                   >
                     <span className="block font-medium">{item.name}</span>
@@ -306,15 +334,15 @@ export function BookingConfirmPage() {
                 )
               })}
               {equipmentPage && equipmentPage.items.length === 0 && (
-                <p className="border border-line bg-sunken p-4 text-sm text-ink-3 sm:col-span-2">
+                <p className="rounded-xl bg-sunken p-4 text-sm text-ink-3 sm:col-span-2">
                   目前沒有可租借器材。
                 </p>
               )}
             </div>
           </section>
 
-          <section className="space-y-4 border-t border-line pt-8">
-            <h3 className="font-serif text-lg text-ink">折扣碼</h3>
+          <section className="space-y-4 rounded-2xl bg-surface p-5 md:p-6">
+            <h3 className="font-medium text-lg text-ink">折扣碼</h3>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Input
                 value={discountCode}
@@ -337,7 +365,7 @@ export function BookingConfirmPage() {
                       setAppliedDiscount(null)
                       setDiscountCode('')
                     }}
-                    className="h-10 border border-line px-4 text-sm text-ink-2 hover:bg-sunken hover:text-ink"
+                    className="h-12 rounded-full border border-line-strong px-5 text-[0.9375rem] text-ink transition-colors hover:border-ink"
                   >
                     移除
                   </button>
@@ -345,18 +373,18 @@ export function BookingConfirmPage() {
               </div>
             </div>
             {appliedDiscount && (
-              <p className="border-l border-success px-3 py-2 text-sm font-medium text-ink">
+              <p className="rounded-xl bg-success-subtle px-4 py-3 text-sm font-medium text-success-subtle-ink">
                 已套用 {appliedDiscount.code}，{discountDescription(appliedDiscount)}。
               </p>
             )}
             {discountError && (
-              <p className="border-l border-danger px-3 py-2 text-sm text-danger-subtle-ink">{discountError}</p>
+              <p role="alert" className="rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-subtle-ink">{discountError}</p>
             )}
           </section>
 
-          <section className="space-y-4 border-t border-line pt-8">
+          <section className="space-y-4 rounded-2xl bg-surface p-5 md:p-6">
             <div>
-              <h3 className="font-serif text-lg text-ink">付款方式</h3>
+              <h3 className="font-medium text-lg text-ink">付款方式</h3>
               <p className="mt-1 text-sm text-ink-3">預約建立後將直接前往綠界付款頁。</p>
             </div>
             <EcpayPaymentOptions
@@ -366,8 +394,8 @@ export function BookingConfirmPage() {
             />
           </section>
 
-          <section className="space-y-4 border-t border-line pt-8">
-            <h3 className="font-serif text-lg text-ink">拍攝資訊（選填）</h3>
+          <section className="space-y-4 rounded-2xl bg-surface p-5 md:p-6">
+            <h3 className="font-medium text-lg text-ink">拍攝資訊（選填）</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="預估人數" htmlFor="headcount" error={errors.headcount?.message}>
                 <Input
@@ -403,17 +431,19 @@ export function BookingConfirmPage() {
           </section>
 
           {serverError && (
-            <p className="border-l border-danger px-3 py-2 text-sm text-danger-subtle-ink">
+            <p role="alert" className="rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-subtle-ink">
               {serverError}
             </p>
           )}
 
-          <div className="flex items-center justify-between border-t border-line pt-6">
-            <p className="text-xs text-ink-3">
-              送出後將建立訂單並導向綠界，請勿重複送出。
+          <div className="flex flex-col-reverse gap-4 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink-3">
+              送出後將建立訂單並前往綠界，請勿重複送出。
             </p>
             <Button
               type="submit"
+              size="lg"
+              className="w-full sm:w-auto"
               disabled={isSubmitting || create.isPending || checkout.isPending || selectedSceneIds.length === 0}
             >
               {isSubmitting || create.isPending
@@ -425,25 +455,6 @@ export function BookingConfirmPage() {
           </div>
         </form>
 
-        {/* 側欄：訂單摘要 */}
-        <aside className="h-fit">
-          <BookingSummary
-            studio={studio}
-            startAt={startAt}
-            endAt={endAt}
-            totalPrice={pricePreview?.totalPrice}
-            sceneNames={sceneNames}
-            extraRows={[
-              ...(pricePreview ? [{ label: bookingMode === 'buyout' ? '包場單價' : '每小時計價', value: `NT$ ${pricePreview.hourlyPrice.toLocaleString()}/hr` }] : []),
-              ...(pricePreview ? [{ label: '場地費用', value: `NT$ ${pricePreview.studioSubtotal.toLocaleString()}` }] : []),
-              ...(pricePreview && pricePreview.equipmentTotal > 0 ? [{ label: '器材租借', value: `NT$ ${pricePreview.equipmentTotal.toLocaleString()}` }] : []),
-              ...(pricePreview ? [{ label: '原價', value: `NT$ ${pricePreview.subtotal.toLocaleString()}` }] : []),
-              ...(appliedDiscount && pricePreview
-                ? [{ label: `折扣 ${appliedDiscount.code}`, value: `- NT$ ${pricePreview.discountAmount.toLocaleString()}` }]
-                : []),
-            ]}
-          />
-        </aside>
       </div>
     </div>
   )

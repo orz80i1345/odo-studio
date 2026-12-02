@@ -25,9 +25,9 @@ const cls: Record<BookingStatus, string> = {
 export function BookingStatusBadge({ booking }: { booking: Pick<Booking, 'status' | 'paymentStatus'> }) {
   const pendingPay = isPendingPayment(booking)
   const text = pendingPay ? '待付款' : label[booking.status]
-  const style = pendingPay ? 'bg-warning-subtle text-warning-subtle-ink border border-warning' : cls[booking.status]
+  const style = pendingPay ? 'bg-warning-subtle text-warning-subtle-ink' : cls[booking.status]
   return (
-    <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${style}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${style}`}>
       {text}
     </span>
   )

@@ -20,7 +20,7 @@ const variantClass: Record<Variant, string> = {
     'bg-brand text-brand-on hover:bg-brand-hover active:bg-brand-active ' +
     'disabled:bg-neutral-200 disabled:text-ink-3',
   secondary:
-    'bg-surface text-ink border border-line-strong hover:bg-sunken ' +
+    'bg-transparent text-ink border border-line-strong hover:border-ink hover:bg-raised ' +
     'disabled:text-ink-3',
   ghost:
     'bg-transparent text-ink hover:bg-sunken ' +
@@ -34,17 +34,18 @@ const variantClass: Record<Variant, string> = {
 }
 
 const sizeClass: Record<Size, string> = {
-  sm: 'h-8 px-3 text-sm',
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-12 px-6 text-base',
+  sm: 'h-9 px-4 text-sm',
+  md: 'h-11 px-5 text-[0.9375rem]',
+  lg: 'h-13 px-7 text-base',
 }
 
 export function Button({ variant = 'primary', size = 'md', className, ...rest }: ButtonProps) {
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium',
-        'transition-colors disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 rounded-full font-medium',
+        'transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.98]',
+        'disabled:cursor-not-allowed disabled:active:scale-100',
         variantClass[variant],
         sizeClass[size],
         className,

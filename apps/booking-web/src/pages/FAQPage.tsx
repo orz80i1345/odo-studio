@@ -1,7 +1,9 @@
 /**
  * FAQPage — 常見問題。純靜態內容。
  */
+import { Link } from 'react-router'
 import { PageHeader } from '../components/ui/PageHeader'
+import { Disclosure } from '../components/ui/Disclosure'
 
 const faqs: { q: string; a: string }[] = [
   {
@@ -28,21 +30,18 @@ const faqs: { q: string; a: string }[] = [
 
 export function FAQPage() {
   return (
-    <div className="mx-auto max-w-3xl space-y-12">
-      <PageHeader
-        eyebrow="Help"
-        title="常見問題"
-        subtitle="沒有找到答案？可以到「聯絡資訊」頁直接寫信給我們。"
-      />
-      <div className="divide-y divide-line border-y border-line">
+    <div className="grid gap-12 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-20">
+      <div>
+        <PageHeader title="常見問題" />
+        <p className="mt-4 max-w-sm text-ink-2 md:text-lg">
+          沒有找到答案？到<Link to="/contact" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">聯絡我們</Link>頁，用 LINE 或 Email 直接詢問。
+        </p>
+      </div>
+      <div className="divide-y divide-line border-y border-line lg:mt-3">
         {faqs.map((f) => (
-          <details key={f.q} className="group py-7">
-            <summary className="flex cursor-pointer list-none items-center justify-between font-serif text-2xl leading-tight text-ink">
-              <span>{f.q}</span>
-              <span className="ml-6 text-lg text-ink-3 transition-transform group-open:rotate-45">＋</span>
-            </summary>
-            <p className="mt-5 max-w-xl whitespace-pre-line text-sm leading-8 text-ink-2">{f.a}</p>
-          </details>
+          <Disclosure key={f.q} question={f.q}>
+            <p className="whitespace-pre-line">{f.a}</p>
+          </Disclosure>
         ))}
       </div>
     </div>

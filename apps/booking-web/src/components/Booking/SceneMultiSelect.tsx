@@ -33,7 +33,7 @@ export function SceneMultiSelect({ scenes, value, onChange, priceBySceneId }: Pr
           >
             <span>{s.name}</span>
             {priceBySceneId?.has(s.id) && (
-              <span className="ml-2 text-xs opacity-75">NT$ {priceBySceneId.get(s.id)?.toLocaleString()}/hr</span>
+              <span className="ml-2 text-xs opacity-75">NT$ {priceBySceneId.get(s.id)?.toLocaleString()} / 小時</span>
             )}
           </button>
         )

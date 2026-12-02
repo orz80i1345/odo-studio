@@ -6,7 +6,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 export function TermsPage() {
   return (
     <div className="space-y-10">
-      <PageHeader eyebrow="Terms" title="使用條款" subtitle="最後更新於 2026 年 1 月。" />
+      <PageHeader title="使用條款" subtitle="最後更新於 2026 年 1 月。" />
       <article className="prose max-w-none space-y-8 text-ink-2">
         <Section title="1. 預約與付款">
           預約送出後需完成全額付款；逾時未付款者，系統將自動取消預約並釋出時段。付款方式依預約頁與後續通知為準。
@@ -34,7 +34,7 @@ export function TermsPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="font-serif text-xl text-ink">{title}</h2>
+      <h2 className="font-medium text-xl text-ink">{title}</h2>
       <p className="mt-3 leading-relaxed">{children}</p>
     </section>
   )

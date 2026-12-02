@@ -8,7 +8,6 @@ export function StudiosPage() {
   return (
     <div className="space-y-16 md:space-y-24">
       <PageHeader
-        eyebrow="01 / Space"
         title="空間介紹"
         subtitle="以自然光、材質與留白構成的拍攝空間。畫面不急著被填滿，光線會替作品留下呼吸。"
       />

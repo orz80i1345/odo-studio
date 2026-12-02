@@ -39,10 +39,10 @@ export function EcpayPaymentOptions({ value, onChange, disabled = false }: Props
             <label
               key={option.value}
               className={[
-                'flex cursor-pointer gap-3 border p-4 transition-colors',
+                'flex cursor-pointer gap-3 rounded-xl border p-4 text-ink-2 transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-river',
                 selected
-                  ? 'border-brand bg-brand-subtle text-brand-subtle-ink'
-                  : 'border-line bg-surface text-ink-2 hover:border-line-strong',
+                  ? 'border-ink bg-raised'
+                  : 'border-line hover:border-line-strong',
                 disabled ? 'cursor-not-allowed opacity-60' : '',
               ].join(' ')}
             >
@@ -57,7 +57,7 @@ export function EcpayPaymentOptions({ value, onChange, disabled = false }: Props
               <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
               <span>
                 <span className="block font-medium text-ink">{option.title}</span>
-                <span className="mt-1 block text-xs leading-5">{option.description}</span>
+                <span className="mt-1 block text-sm">{option.description}</span>
               </span>
             </label>
           )

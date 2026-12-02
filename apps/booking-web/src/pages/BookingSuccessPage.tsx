@@ -50,25 +50,25 @@ export function BookingSuccessPage() {
   return (
     <div className="space-y-8">
       {/* 頂部橫幅：確認訊息 */}
-      <header className="rounded-xl border border-line bg-brand-subtle/60 p-8">
+      <header className="rounded-[var(--radius-media)] bg-ink p-6 text-ink-on md:p-10">
         <div className="flex items-start gap-4">
-          <div className="mt-1 grid size-10 shrink-0 place-items-center rounded-full bg-brand text-brand-on">
+          <div className="mt-1 grid size-10 shrink-0 place-items-center rounded-full bg-sun text-ink">
             <Check className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-3">
-              <h1 className="font-serif text-3xl text-ink">預約已建立</h1>
+              <h1 className="text-3xl font-normal text-ink-on md:text-4xl">預約已建立</h1>
               <BookingStatusBadge booking={booking} />
             </div>
-            <p className="mt-2 text-ink-2">
-              訂單編號 <span className="font-medium text-ink">{booking.bookingNumber}</span>
+            <p className="mt-2 text-ink-on/70">
+              訂單編號 <span className="font-medium tabular-nums text-ink-on">{booking.bookingNumber}</span>
               　·　請完成綠界付款，即可正式確認檔期。
             </p>
           </div>
         </div>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
         {/* 付款資訊 */}
         <div className="min-w-0 space-y-6">
           {booking.paymentStatus !== 'paid' && (
@@ -85,12 +85,12 @@ export function BookingSuccessPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/my-bookings"
-              className="inline-flex h-11 items-center rounded-lg bg-brand px-5 text-sm font-medium text-brand-on hover:bg-brand-hover"
+              className="inline-flex h-11 items-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on hover:bg-brand-hover"
             >
               查看我的預約
             </Link>
             <Link to="/spaces" className="text-sm text-ink-2 hover:text-ink underline underline-offset-4">
-              再看看其他空間 →
+              再看看其他空間
             </Link>
           </div>
         </div>

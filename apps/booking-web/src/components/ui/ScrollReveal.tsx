@@ -1,69 +1,17 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { cn } from '@studio/shared'
-import { isLineInAppBrowser } from '../../utils/browser'
+import type { ReactNode } from 'react'
 
 interface ScrollRevealProps {
   children: ReactNode
   className?: string
+  /** 保留舊參數以相容既有呼叫；改版後不再做逐區塊進場動畫。 */
   delay?: number
   distance?: number
 }
 
-type RevealStyle = CSSProperties & {
-  '--reveal-delay': string
-  '--reveal-distance': string
-}
-
-export function ScrollReveal({
-  children,
-  className,
-  delay = 0,
-  distance = 36,
-}: ScrollRevealProps) {
-  const elementRef = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const element = elementRef.current
-    if (!element) return
-
-    if (
-      !('IntersectionObserver' in window) ||
-      isLineInAppBrowser() ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setVisible(true)
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return
-        setVisible(true)
-        observer.unobserve(element)
-      },
-      {
-        threshold: 0.12,
-        rootMargin: '0px 0px -8% 0px',
-      },
-    )
-
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-
-  const style: RevealStyle = {
-    '--reveal-delay': `${delay}ms`,
-    '--reveal-distance': `${distance}px`,
-  }
-
-  return (
-    <div
-      ref={elementRef}
-      className={cn('scroll-reveal', visible && 'scroll-reveal--visible', className)}
-      style={style}
-    >
-      {children}
-    </div>
-  )
+/**
+ * ScrollReveal — 改版後為單純的區塊容器。
+ * 逐段淡入會讓頁面像模板；動畫集中在首頁進場與使用者操作回饋。
+ */
+export function ScrollReveal({ children, className }: ScrollRevealProps) {
+  return <div className={className}>{children}</div>
 }

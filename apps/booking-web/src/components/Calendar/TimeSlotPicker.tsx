@@ -193,22 +193,22 @@ export function TimeSlotPicker({
 
   if (isLoading || occupiedQuery.isLoading) {
     return (
-      <div className="border-y border-line py-10 text-center">
-        <Spinner /> <span className="ml-2 text-sm text-ink-2">載入時段中…</span>
+      <div className="flex items-center justify-center gap-3 rounded-2xl bg-surface py-12 text-ink-2">
+        <Spinner /> 載入時段中…
       </div>
     )
   }
   if (isError || !data) {
     return (
-      <div className="border-y border-line py-10 text-center text-sm text-danger">
-        時段載入失敗。
+      <div role="alert" className="rounded-2xl bg-danger-subtle px-6 py-10 text-center text-danger-subtle-ink">
+        時段載入失敗。請重新整理頁面，或換一個日期再試。
       </div>
     )
   }
   if (data.isClosed) {
     return (
-      <div className="border-y border-line bg-neutral-subtle py-10 text-center text-sm text-ink-3">
-        當日公休，請選擇其他日期。
+      <div className="rounded-2xl bg-surface px-6 py-10 text-center text-ink-2">
+        這天公休，請選擇其他日期。
       </div>
     )
   }
@@ -218,66 +218,81 @@ export function TimeSlotPicker({
     : false
   const hasSelection = effectiveSceneIds.length > 0
   const meetsMin = summary && summary.minutes >= minBookingMinutes && hasSelection && !buyoutUnavailable && !summary.hasPastSlot
+  const hint = !summary
+    ? '先選擇開始時間'
+    : !hasSelection
+      ? '再選一個空間'
+      : summary.minutes < minBookingMinutes
+        ? `最少需預約 ${minBookingMinutes / 60} 小時`
+        : null
+
+  const confirm = () => summary && onConfirm({ startAt: summary.startAt, endAt: summary.endAt, sceneIds: effectiveSceneIds, bookingMode })
 
   return (
-    <div className="space-y-8 border-y border-line py-8">
-      <div className="flex flex-col gap-3 md:flex-row md:items-baseline md:justify-between">
-        <h3 className="font-serif text-4xl text-ink">選擇時段</h3>
-        <span className="text-xs text-ink-3">
-          手機可直接選開始與結束；最少 {minBookingMinutes / 60} 小時
-        </span>
-      </div>
+    <div className="space-y-8 pb-28 sm:pb-0">
+      <section className="rounded-2xl bg-surface p-5 md:p-6">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <h2 className="text-lg font-medium text-ink md:text-xl">選擇時段</h2>
+          <p className="text-sm text-ink-3">
+            <span className="sm:hidden">選開始與結束時間</span>
+            <span className="hidden sm:inline">點選開始時段，再點結束時段</span>
+            ，最少 {minBookingMinutes / 60} 小時
+          </p>
+        </div>
 
-      <div className="grid gap-4 sm:hidden">
-        <label className="block">
-          <span className="mb-2 block text-[11px] uppercase tracking-[0.2em] text-ink-3">Start</span>
-          <select
-            value={range?.startIdx ?? ''}
-            onChange={(event) => selectStart(event.target.value)}
-            className="h-14 w-full border border-line bg-canvas px-4 text-lg text-ink outline-none focus:border-ink"
-          >
-            <option value="">選擇開始時間</option>
-            {startOptions.map(({ slot, idx }) => (
-              <option key={slot.id} value={idx}>
-                {formatMinuteRange(slot.startMinute, slot.endMinute).split('–')[0]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-[11px] uppercase tracking-[0.2em] text-ink-3">End</span>
-          <select
-            value={range?.endIdx ?? ''}
-            onChange={(event) => selectEnd(event.target.value)}
-            disabled={!range}
-            className="h-14 w-full border border-line bg-canvas px-4 text-lg text-ink outline-none focus:border-ink disabled:text-ink-3"
-          >
-            <option value="">選擇結束時間</option>
-            {endOptions.map(({ slot, idx }) => (
-              <option key={slot.id} value={idx}>
-                {formatMinuteRange(slot.startMinute, slot.endMinute).split('–')[1]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:hidden">
+          <label className="block">
+            <span className="mb-1.5 block text-sm text-ink-2">開始</span>
+            <select
+              value={range?.startIdx ?? ''}
+              onChange={(event) => selectStart(event.target.value)}
+              className="h-12 w-full appearance-none rounded-xl border border-line bg-raised px-4 text-base tabular-nums text-ink outline-none focus:border-river focus:ring-4 focus:ring-river/15"
+            >
+              <option value="">請選擇</option>
+              {startOptions.map(({ slot, idx }) => (
+                <option key={slot.id} value={idx}>
+                  {formatMinuteRange(slot.startMinute, slot.endMinute).split('–')[0]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-sm text-ink-2">結束</span>
+            <select
+              value={range?.endIdx ?? ''}
+              onChange={(event) => selectEnd(event.target.value)}
+              disabled={!range}
+              className="h-12 w-full appearance-none rounded-xl border border-line bg-raised px-4 text-base tabular-nums text-ink outline-none focus:border-river focus:ring-4 focus:ring-river/15 disabled:bg-sunken disabled:text-ink-3"
+            >
+              <option value="">請選擇</option>
+              {endOptions.map(({ slot, idx }) => (
+                <option key={slot.id} value={idx}>
+                  {formatMinuteRange(slot.startMinute, slot.endMinute).split('–')[1]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
 
-      <ul className="hidden gap-px border border-line bg-line sm:grid sm:grid-cols-4 md:grid-cols-6">
-        {slots.map((s, i) => (
-          <SlotCell
-            key={s.id}
-            slot={s}
-            selected={!!range && i >= range.startIdx && i <= range.endIdx}
-            isEnd={!!range && (i === range.startIdx || i === range.endIdx)}
-            disabled={!selectableSlotIds.has(s.id)}
-            onClick={() => toggle(i)}
-          />
-        ))}
-      </ul>
+        <ul className="mt-5 hidden gap-2 sm:grid sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6">
+          {slots.map((s, i) => (
+            <SlotCell
+              key={s.id}
+              slot={s}
+              selected={!!range && i >= range.startIdx && i <= range.endIdx}
+              isEnd={!!range && (i === range.startIdx || i === range.endIdx)}
+              disabled={!selectableSlotIds.has(s.id)}
+              onClick={() => toggle(i)}
+            />
+          ))}
+        </ul>
+      </section>
 
-      <section className="space-y-4 border-t border-line pt-8">
-        <h4 className="font-serif text-3xl text-ink">選擇空間</h4>
-        <div className="grid gap-px border border-line bg-line sm:grid-cols-2">
+      {mobileBookingModePanel}
+
+      <section className="rounded-2xl bg-surface p-5 md:p-6">
+        <h2 className="text-lg font-medium text-ink md:text-xl">選擇空間</h2>
+        <div className="mt-5 grid gap-2 sm:grid-cols-2">
           {sceneAvailability.map(({ scene, unavailable }) => {
             const selected = effectiveSceneIds.includes(scene.id)
             const disabled = unavailable || forceBuyout
@@ -286,67 +301,78 @@ export function TimeSlotPicker({
                 key={scene.id}
                 type="button"
                 disabled={disabled}
+                aria-pressed={selected && !unavailable}
                 onClick={() => toggleScene(scene.id)}
                 className={cn(
-                  'min-h-20 border-0 px-4 py-3 text-left text-sm transition-colors duration-500',
-                  selected && !unavailable && 'bg-brand-subtle text-brand-subtle-ink',
-                  !selected && !unavailable && 'bg-canvas text-ink hover:bg-surface',
-                  unavailable && 'cursor-not-allowed bg-neutral-subtle text-ink-3 line-through',
-                  disabled && !unavailable && 'cursor-not-allowed opacity-70',
+                  'press-feedback flex min-h-16 items-center justify-between gap-4 rounded-xl border px-4 py-3 text-left transition-colors duration-200',
+                  selected && !unavailable && 'border-ink bg-raised text-ink',
+                  !selected && !unavailable && 'border-line text-ink hover:border-line-strong',
+                  unavailable && 'cursor-not-allowed border-transparent bg-sunken text-ink-3',
+                  disabled && !unavailable && 'cursor-not-allowed',
                 )}
               >
-                <span className="block font-medium">{scene.name}</span>
-                <span className="mt-0.5 block text-xs opacity-75">
-                  {unavailable ? '此時段已被預約' : `NT$ ${(priceBySceneId.get(scene.id) ?? fallbackHourlyPrice).toLocaleString()}/hr`}
+                <span>
+                  <span className={cn('block font-medium', unavailable && 'line-through')}>{scene.name}</span>
+                  <span className="mt-0.5 block text-sm text-ink-2">
+                    {unavailable ? '這個時段已被預約' : `NT$ ${(priceBySceneId.get(scene.id) ?? fallbackHourlyPrice).toLocaleString()} / 小時`}
+                  </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'inline-flex size-5 shrink-0 items-center justify-center rounded-md border text-xs transition-colors',
+                    selected && !unavailable ? 'border-ink bg-ink text-ink-on' : 'border-line-strong text-transparent',
+                  )}
+                >
+                  ✓
                 </span>
               </button>
             )
           })}
         </div>
         {selectedSceneIds.length >= 2 && !forceBuyout && (
-          <p className="text-xs text-ink-3">選擇 2 個以上空間會自動以包場價格計算，並保留所有空間。</p>
+          <p className="mt-3 text-sm text-ink-2">已選 2 個以上空間，會自動以包場計價並保留所有空間。</p>
         )}
       </section>
 
-      {mobileBookingModePanel}
-
-      {/* 摘要 + 確認 */}
-      <div className="flex flex-col gap-5 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-sm">
-          {summary ? (
-            <>
-              <div className="text-ink">
-                {formatMinuteRange(slots[range!.startIdx].startMinute, slots[range!.endIdx].endMinute)}
-                <span className="ml-2 text-ink-3">（{summary.minutes / 60} 小時）</span>
-              </div>
-              <div className="mt-0.5 text-ink-2">
-                {bookingMode === 'buyout' ? '包場' : '單一空間'} · NT$ {summary.hourlyPrice.toLocaleString()}/hr
-                <span className="ml-2 font-medium text-ink">合計 NT$ {summary.totalPrice.toLocaleString()}</span>
-              </div>
-              {buyoutUnavailable && (
-                <div className="mt-0.5 text-danger">所選區間已有空間被預約，無法包場。</div>
-              )}
-              {summary.hasPastSlot && (
-                <div className="mt-0.5 text-danger">所選時段已經過，請重新選擇。</div>
-              )}
-            </>
-          ) : (
-            <span className="text-ink-3">尚未選擇時段</span>
-          )}
+      {/* 摘要 + 確認（桌機在內容中；手機固定於底部） */}
+      <div className="dock-in pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas/95 px-5 pt-3 backdrop-blur-lg line-webview-no-backdrop sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none sm:[animation:none]">
+        <div className="flex items-center justify-between gap-4 sm:rounded-2xl sm:bg-ink sm:p-5 sm:text-ink-on md:p-6">
+          <div className="min-w-0 text-sm sm:text-base" aria-live="polite">
+            {summary ? (
+              <>
+                <p className="tabular-nums text-ink sm:text-ink-on">
+                  {formatMinuteRange(slots[range!.startIdx].startMinute, slots[range!.endIdx].endMinute)}
+                  <span className="ml-2 text-ink-3 sm:text-ink-on/60">{summary.minutes / 60} 小時</span>
+                </p>
+                {hasSelection && (
+                  <p className="mt-0.5 text-ink-2 sm:text-ink-on/70">
+                    {bookingMode === 'buyout' ? '包場' : '單一空間'}，合計
+                    <span className="ml-1 font-medium tabular-nums text-ink sm:text-lg sm:text-ink-on">NT$ {summary.totalPrice.toLocaleString()}</span>
+                  </p>
+                )}
+                {buyoutUnavailable && <p className="mt-0.5 text-danger sm:text-[#f3b4a8]">所選時段已有空間被預約，無法包場。</p>}
+                {summary.hasPastSlot && <p className="mt-0.5 text-danger sm:text-[#f3b4a8]">所選時段已經過，請重新選擇。</p>}
+                {!buyoutUnavailable && !summary.hasPastSlot && hint && <p className="mt-0.5 text-ink-3 sm:text-ink-on/60">{hint}</p>}
+              </>
+            ) : (
+              <p className="text-ink-3 sm:text-ink-on/70">{hint}</p>
+            )}
+          </div>
+          <button
+            type="button"
+            disabled={!meetsMin}
+            onClick={confirm}
+            className={cn(
+              'inline-flex h-11 shrink-0 items-center justify-center rounded-full px-5 text-[0.9375rem] font-medium transition-[background-color,color,transform] duration-200 active:scale-[0.98] sm:h-12 sm:px-6',
+              meetsMin
+                ? 'bg-ink text-ink-on hover:bg-brand-hover sm:bg-raised sm:text-ink sm:hover:bg-surface'
+                : 'cursor-not-allowed bg-sunken text-ink-3 sm:bg-white/10 sm:text-ink-on/40',
+            )}
+          >
+            確認資料
+          </button>
         </div>
-        <button
-          type="button"
-          disabled={!meetsMin}
-          onClick={() => summary && onConfirm({ startAt: summary.startAt, endAt: summary.endAt, sceneIds: effectiveSceneIds, bookingMode })}
-          className={cn(
-            'inline-flex h-11 items-center justify-center border px-5 text-xs uppercase tracking-[0.18em] transition-colors duration-500',
-            meetsMin
-              ? 'border-ink bg-transparent text-ink hover:bg-ink hover:text-ink-on'
-              : 'cursor-not-allowed border-line bg-transparent text-ink-3',
-          )}
-        >
-          下一步：填寫資料
-        </button>
       </div>
     </div>
   )
@@ -361,12 +387,13 @@ function SlotCell({
         type="button"
         onClick={disabled ? undefined : onClick}
         disabled={disabled}
+        aria-pressed={selected}
         className={cn(
-          'w-full border-0 px-4 py-4 text-left text-base transition-colors duration-500 sm:px-2 sm:py-3 sm:text-center sm:text-sm',
-          disabled && 'cursor-not-allowed bg-neutral-subtle text-ink-3 line-through',
-          !disabled && !selected && 'bg-canvas text-ink hover:bg-surface',
-          !disabled && selected && !isEnd && 'bg-brand-subtle text-brand-subtle-ink',
-          !disabled && isEnd && 'bg-brand text-brand-on',
+          'press-feedback h-11 w-full rounded-full text-sm tabular-nums transition-colors duration-200',
+          disabled && 'cursor-not-allowed text-ink-3/70 line-through',
+          !disabled && !selected && 'border border-line bg-raised text-ink hover:border-ink',
+          !disabled && selected && !isEnd && 'bg-river-subtle text-ink',
+          !disabled && isEnd && 'bg-ink text-ink-on',
         )}
       >
         {formatMinuteRange(slot.startMinute, slot.endMinute)}

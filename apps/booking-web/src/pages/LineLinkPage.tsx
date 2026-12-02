@@ -102,12 +102,12 @@ export function LineLinkPage() {
 
   return (
     <div className="mx-auto max-w-xl py-10">
-      <section className="rounded-xl border border-line bg-surface p-8 text-center shadow-card">
+      <section className="rounded-2xl bg-surface p-8 text-center shadow-card">
         <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-[#06c755] text-xl font-bold text-white">LINE</div>
 
         {(state === 'initializing' || state === 'authorizing' || state === 'binding') && (
           <>
-            <h1 className="mt-6 font-serif text-2xl text-ink">{statusTitle(state)}</h1>
+            <h1 className="mt-6 font-medium text-2xl text-ink">{statusTitle(state)}</h1>
             <p className="mt-3 text-sm leading-6 text-ink-2">{statusDescription(state)}</p>
             <div role="status" aria-live="polite" className="mt-7 flex flex-col items-center">
               <div className="relative size-16" aria-hidden="true">
@@ -128,7 +128,7 @@ export function LineLinkPage() {
 
         {state === 'success' && (
           <>
-            <h1 className="mt-6 font-serif text-2xl text-ink">LINE 帳號已綁定</h1>
+            <h1 className="mt-6 font-medium text-2xl text-ink">LINE 帳號已綁定</h1>
             <p className="mt-3 text-sm leading-6 text-ink-2">
               {profile?.displayName ? `已驗證 ${profile.displayName}。` : '已驗證 LINE 帳號。'}
               門鎖密碼將於預約前依排程發送。
@@ -138,7 +138,7 @@ export function LineLinkPage() {
 
         {state === 'verified' && (
           <>
-            <h1 className="mt-6 font-serif text-2xl text-ink">LINE 授權成功</h1>
+            <h1 className="mt-6 font-medium text-2xl text-ink">LINE 授權成功</h1>
             <p className="mt-3 text-sm leading-6 text-warning-subtle-ink">
               {profile?.displayName ? `已辨識 ${profile.displayName}，` : ''}
               但尚未設定帳號綁定 workflow，目前還未寫入綁定資料。
@@ -148,15 +148,15 @@ export function LineLinkPage() {
 
         {state === 'error' && (
           <>
-            <h1 className="mt-6 font-serif text-2xl text-ink">LINE 綁定未完成</h1>
-            <p className="mt-3 rounded-md bg-danger-subtle px-4 py-3 text-sm text-danger-subtle-ink">{error}</p>
+            <h1 className="mt-6 font-medium text-2xl text-ink">LINE 綁定未完成</h1>
+            <p className="mt-3 rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-subtle-ink">{error}</p>
           </>
         )}
 
         {(state === 'success' || state === 'verified' || state === 'error') && (
           <Link
             to={bookingPath}
-            className="mt-7 inline-flex h-10 items-center rounded-lg border border-line px-5 text-sm text-ink-2 hover:bg-sunken hover:text-ink"
+            className="mt-7 inline-flex h-11 items-center rounded-full border border-line-strong px-5 text-[0.9375rem] text-ink-2 hover:bg-sunken hover:text-ink"
           >
             返回{bookingId ? '預約詳細' : '會員資料'}
           </Link>

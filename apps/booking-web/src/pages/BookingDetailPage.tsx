@@ -40,12 +40,12 @@ export function BookingDetailPage() {
   if (!booking || !studio) return <p className="py-16 text-center text-ink-2">找不到此預約。</p>
   if (booking.customerEmail !== user?.email) {
     return (
-      <div className="mx-auto max-w-md rounded-xl border border-line bg-surface p-8 text-center">
-        <p className="font-serif text-xl text-ink">無法查看此預約</p>
+      <div className="mx-auto max-w-md rounded-2xl bg-surface p-8 text-center">
+        <p className="font-medium text-xl text-ink">無法查看此預約</p>
         <p className="mt-2 text-sm text-ink-2">請確認你使用的是建立此預約的會員帳號。</p>
         <Link
           to="/my-bookings"
-          className="mt-6 inline-flex h-10 items-center rounded-lg bg-brand px-5 text-sm font-medium text-brand-on hover:bg-brand-hover"
+          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover"
         >
           回我的預約
         </Link>
@@ -83,19 +83,19 @@ export function BookingDetailPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow={`Booking · ${booking.bookingNumber}`}
+        eyebrow={`訂單編號 ${booking.bookingNumber}`}
         title={studio.name}
         subtitle={`建立於 ${new Date(booking.createdAt).toLocaleString('zh-TW')}`}
         actions={
-          <Link to="/my-bookings" className="text-sm text-ink-2 hover:text-ink">
-            ← 回列表
+          <Link to="/my-bookings" className="text-[0.9375rem] text-ink underline decoration-line-strong underline-offset-[6px] hover:decoration-ink">
+            所有預約
           </Link>
         }
       />
 
       {/* 狀態列 */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-5 py-4">
-        <span className="text-xs uppercase tracking-[0.2em] text-ink-3">目前狀態</span>
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface px-5 py-4">
+        <span className="text-sm text-ink-3">目前狀態</span>
         <BookingStatusBadge booking={booking} />
         <PaymentStatusBadge status={booking.paymentStatus} />
         {booking.confirmedAt && (
@@ -110,7 +110,7 @@ export function BookingDetailPage() {
         )}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
         <div className="min-w-0 space-y-6">
           {/* 綠界付款（僅未付款時顯示） */}
           {showPaymentInfo && (
@@ -122,9 +122,8 @@ export function BookingDetailPage() {
           )}
 
           {showLineStatus && (
-            <section className="rounded-xl border border-[#06c755]/40 bg-[#06c755]/10 p-6">
-              <p className="text-xs uppercase tracking-[0.18em] text-ink-3">LINE Notification</p>
-              <h3 className="mt-2 font-serif text-xl text-ink">
+            <section className="rounded-2xl bg-[#06c755]/10 p-6">
+                            <h3 className="font-medium text-xl text-ink">
                 {user?.lineStatus ? 'LINE 帳號已綁定' : '用 LINE 接收門鎖密碼'}
               </h3>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-2">
@@ -135,7 +134,7 @@ export function BookingDetailPage() {
               {!user?.lineStatus && (
                 <Link
                   to={`/line/link?bookingId=${booking.id}`}
-                  className="mt-5 inline-flex h-11 items-center rounded-lg bg-[#06c755] px-5 text-sm font-medium text-white hover:bg-[#05b64d]"
+                  className="mt-5 inline-flex h-11 items-center rounded-full bg-[#06c755] px-5 text-sm font-medium text-white hover:bg-[#05b64d]"
                 >
                   綁定 LINE 帳號
                 </Link>
@@ -145,15 +144,15 @@ export function BookingDetailPage() {
 
           {/* 客戶備註 */}
           {booking.customerNote && (
-            <section className="rounded-xl border border-line bg-surface p-6">
-              <h3 className="font-serif text-lg text-ink">你的備註</h3>
+            <section className="rounded-2xl bg-surface p-6">
+              <h3 className="font-medium text-lg text-ink">你的備註</h3>
               <p className="mt-2 whitespace-pre-line text-sm text-ink-2">{booking.customerNote}</p>
             </section>
           )}
 
           {/* 聯絡資訊回顧 */}
-          <section className="rounded-xl border border-line bg-surface p-6">
-            <h3 className="font-serif text-lg text-ink">聯絡資料</h3>
+          <section className="rounded-2xl bg-surface p-6">
+            <h3 className="font-medium text-lg text-ink">聯絡資料</h3>
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
               <Row label="姓名" value={contactName} />
               <Row label="電話" value={booking.customerPhone} />
@@ -164,16 +163,16 @@ export function BookingDetailPage() {
           </section>
 
           {cancelError && (
-            <p className="rounded-md bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-ink">
+            <p className="rounded-xl bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-ink">
               {cancelError}
             </p>
           )}
 
           {/* 動作區 */}
           {canCancel && (
-            <div className="flex items-center justify-between rounded-xl border border-danger/40 bg-danger-subtle/40 p-6">
+            <div className="flex items-center justify-between flex-wrap gap-4 rounded-2xl border border-danger/30 p-6">
               <div>
-                <p className="font-serif text-lg text-ink">取消預約</p>
+                <p className="font-medium text-lg text-ink">取消預約</p>
                 <p className="mt-1 text-sm text-ink-2">
                   {hasBookingStarted
                     ? '預約時段已開始或已結束，無法再從網站取消。'
@@ -184,7 +183,7 @@ export function BookingDetailPage() {
                 type="button"
                 onClick={onCancel}
                 disabled={cancel.isPending || hasBookingStarted}
-                className="inline-flex h-10 items-center rounded-lg border border-danger bg-surface px-5 text-sm font-medium text-danger hover:bg-danger hover:text-brand-on disabled:cursor-not-allowed disabled:border-line disabled:bg-sunken disabled:text-ink-3 disabled:opacity-70"
+                className="inline-flex h-11 items-center rounded-full border border-danger bg-transparent px-5 text-sm font-medium text-danger hover:bg-danger hover:text-brand-on disabled:cursor-not-allowed disabled:border-line disabled:bg-sunken disabled:text-ink-3 disabled:opacity-70"
               >
                 {cancel.isPending ? '處理中…' : hasBookingStarted ? '已超過取消時間' : '取消預約'}
               </button>
@@ -193,7 +192,7 @@ export function BookingDetailPage() {
         </div>
 
         {/* 側欄摘要 */}
-        <aside className="h-fit">
+        <aside className="h-fit lg:sticky lg:top-24">
           <BookingSummary
             studio={studio}
             startAt={booking.startAt}

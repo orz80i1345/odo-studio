@@ -42,12 +42,12 @@ export function LoginPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl text-ink">登入</h1>
-      <p className="mt-2 text-sm text-ink-2">
-        還沒有帳號？<Link to={`/register?next=${encodeURIComponent(next)}`} className="text-accent-subtle-ink hover:text-ink underline underline-offset-4">註冊</Link>
+      <h1 className="text-4xl font-medium text-ink">登入</h1>
+      <p className="mt-3 text-ink-2">
+        還沒有帳號？<Link to={`/register?next=${encodeURIComponent(next)}`} className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">註冊會員</Link>
       </p>
 
-      <form onSubmit={onSubmit} className="mt-8 space-y-4">
+      <form onSubmit={onSubmit} className="mt-10 space-y-5">
         <Field label="Email" htmlFor="email" error={errors.email?.message} required>
           <Input id="email" type="email" autoComplete="email" invalid={!!errors.email} {...register('email')} />
         </Field>
@@ -55,14 +55,14 @@ export function LoginPage() {
           <Input id="password" type="password" autoComplete="current-password" invalid={!!errors.password} {...register('password')} />
         </Field>
         {serverError && (
-          <p className="rounded-md bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-ink">{serverError}</p>
+          <p className="rounded-xl bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-ink">{serverError}</p>
         )}
-        <Button type="submit" className="w-full bg-ink text-ink-on hover:bg-accent-subtle-ink active:bg-ink" disabled={isSubmitting}>
+        <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
           {isSubmitting ? '登入中…' : '登入'}
         </Button>
       </form>
 
-      <p className="mt-6 text-xs text-ink-3">請使用已註冊的會員 Email 與密碼登入。</p>
+      <p className="mt-6 text-sm text-ink-3">登入後會回到你剛才瀏覽的頁面。</p>
     </div>
   )
 }

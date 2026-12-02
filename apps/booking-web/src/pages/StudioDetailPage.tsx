@@ -28,8 +28,8 @@ export function StudioDetailPage() {
       {/* 資訊 + CTA */}
       <div className="grid gap-14 md:grid-cols-[minmax(0,1fr)_340px] md:gap-20">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-ink-3">Studio</p>
-          <h1 className="mt-6 max-w-3xl font-serif text-6xl leading-[0.95] text-ink md:text-8xl">{studio.name}</h1>
+          <p className="text-sm text-ink-3">Studio</p>
+          <h1 className="mt-6 max-w-3xl font-medium text-6xl leading-[0.95] text-ink md:text-8xl">{studio.name}</h1>
           <p className="mt-8 max-w-2xl whitespace-pre-line text-base leading-8 text-ink-2">{studio.description}</p>
 
           <dl className="mt-12 grid grid-cols-2 gap-x-10 gap-y-6 border-t border-line pt-8 text-sm">
@@ -40,7 +40,7 @@ export function StudioDetailPage() {
           </dl>
 
           <div className="mt-10">
-            <p className="mb-4 text-[11px] uppercase tracking-[0.28em] text-ink-3">Facilities</p>
+            <p className="mb-4 text-sm text-ink-3">Facilities</p>
             <ul className="flex flex-wrap gap-x-4 gap-y-2">
               {studio.features.map((f) => (
                 <li key={f} className="border-b border-line text-sm leading-7 text-ink-2">{f}</li>
@@ -51,8 +51,8 @@ export function StudioDetailPage() {
 
         {/* 側欄：CTA */}
         <aside className="h-fit border-y border-line py-8">
-          <div className="text-[11px] uppercase tracking-[0.24em] text-ink-3">Starting from</div>
-          <div className="mt-4 font-serif text-5xl leading-none text-ink">
+          <div className="text-sm text-ink-3">Starting from</div>
+          <div className="mt-4 font-medium text-5xl leading-none text-ink">
             NT$ {studio.defaultHourlyPrice.toLocaleString()}
             <span className="text-base text-ink-3"> / hr</span>
           </div>
@@ -61,7 +61,7 @@ export function StudioDetailPage() {
           </p>
           <Link
             to={`/book/${studio.id}`}
-            className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 border border-ink bg-transparent text-xs uppercase tracking-[0.2em] text-ink transition-colors duration-500 hover:bg-ink hover:text-ink-on"
+            className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 border border-ink bg-transparent text-sm text-ink transition-colors duration-500 hover:bg-ink hover:text-ink-on"
           >
             <Calendar className="size-4" />
             Book the space
@@ -76,8 +76,8 @@ export function StudioDetailPage() {
       {scenesOfStudio.length > 0 && (
         <section className="space-y-12 border-t border-line pt-12">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.28em] text-ink-3">Scenes</p>
-            <h2 className="mt-4 font-serif text-5xl text-ink">此空間的佈景</h2>
+            <p className="text-sm text-ink-3">Scenes</p>
+            <h2 className="mt-4 font-medium text-5xl text-ink">此空間的佈景</h2>
           </div>
           <div className="grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
             {scenesOfStudio.map((s, index) => (
@@ -93,7 +93,7 @@ export function StudioDetailPage() {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[11px] uppercase tracking-[0.18em] text-ink-3">{label}</dt>
+      <dt className="text-sm text-ink-3">{label}</dt>
       <dd className="mt-2 text-ink">{value}</dd>
     </div>
   )

@@ -34,9 +34,9 @@ export function EcpayPaymentPanel({
   }
 
   return (
-    <section className="rounded-xl border border-line bg-surface p-6">
-      <p className="text-xs uppercase tracking-[0.18em] text-ink-3">ECPay Payment</p>
-      <h2 className="mt-2 font-serif text-2xl text-ink">選擇付款方式</h2>
+    <section className="rounded-2xl bg-surface p-6">
+      <p className="text-sm text-ink-3">ECPay Payment</p>
+      <h2 className="mt-2 font-medium text-2xl text-ink">選擇付款方式</h2>
       <p className="mt-2 text-sm leading-6 text-ink-2">
         應付金額 NT$ {booking.totalPrice.toLocaleString()}，付款將由綠界科技安全處理。
       </p>

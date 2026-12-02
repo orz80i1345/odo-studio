@@ -1,9 +1,9 @@
 /**
- * PageHeader — 頁首標題。走 serif 字體，留白多、字大。
+ * PageHeader — 頁首標題：大標 + 一段說明，左對齊。
+ * eyebrow 只在它提供真正的脈絡時顯示（例如「預約 / 河日攝影棚」）。
  */
 import type { ReactNode } from 'react'
 import { cn } from '@studio/shared'
-import { ScrollReveal } from './ScrollReveal'
 
 interface PageHeaderProps {
   eyebrow?: string
@@ -15,23 +15,13 @@ interface PageHeaderProps {
 
 export function PageHeader({ eyebrow, title, subtitle, actions, className }: PageHeaderProps) {
   return (
-    <header className={cn('grid gap-8 border-b border-line pb-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end', className)}>
+    <header className={cn('grid gap-6 pb-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10', className)}>
       <div className="min-w-0">
-        {eyebrow && (
-          <ScrollReveal distance={18}>
-            <p className="mb-5 text-[10px] uppercase tracking-[0.34em] text-ink-3">{eyebrow}</p>
-          </ScrollReveal>
-        )}
-        <ScrollReveal delay={70}>
-          <h1 className="max-w-3xl font-serif text-5xl font-medium leading-[0.98] text-ink md:text-6xl">{title}</h1>
-        </ScrollReveal>
-        {subtitle && (
-          <ScrollReveal delay={150} distance={24}>
-            <p className="mt-7 max-w-xl text-sm leading-7 text-ink-2 md:text-base">{subtitle}</p>
-          </ScrollReveal>
-        )}
+        {eyebrow && <p className="mb-3 text-sm text-ink-3">{eyebrow}</p>}
+        <h1 className="max-w-3xl text-[2.25rem] font-medium leading-[1.1] text-ink md:text-[3.5rem]">{title}</h1>
+        {subtitle && <p className="mt-4 max-w-[38rem] text-base leading-relaxed text-ink-2 md:text-lg">{subtitle}</p>}
       </div>
-      {actions && <ScrollReveal className="shrink-0" delay={190} distance={20}>{actions}</ScrollReveal>}
+      {actions && <div className="shrink-0">{actions}</div>}
     </header>
   )
 }

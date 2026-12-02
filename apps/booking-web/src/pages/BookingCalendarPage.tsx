@@ -20,6 +20,8 @@ import { useScenePrices, useStudioBuyoutPrice } from '../hooks/usePricing'
 import { MonthCalendar } from '../components/Calendar/MonthCalendar'
 import { TimeSlotPicker } from '../components/Calendar/TimeSlotPicker'
 import { PageHeader } from '../components/ui/PageHeader'
+import { BookingSteps } from '../components/Booking/BookingSteps'
+import { ChevronLeft } from 'lucide-react'
 
 export function BookingCalendarPage() {
   const { studioId } = useParams<{ studioId: string }>()
@@ -37,12 +39,13 @@ export function BookingCalendarPage() {
     [scenePrices],
   )
 
-  const [yearMonth, setYearMonth] = useState(() => taipeiDateString().slice(0, 7))
-  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  // ?date=yyyy-MM-dd：從首頁「近 14 天空檔」點進來時預先選好日期（只影響前端狀態）
+  const initialDate = parseInitialDate(params.get('date'))
+  const [yearMonth, setYearMonth] = useState(() => (initialDate ?? taipeiDateString()).slice(0, 7))
+  const [selectedDate, setSelectedDate] = useState<string | null>(initialDate)
   const [selectedSceneIds, setSelectedSceneIds] = useState<ID[]>(() => parseInitialSceneIds(params.get('scenes')))
   const [forceBuyout, setForceBuyout] = useState(false)
 
-  const eyebrow = useMemo(() => (studio ? `預約 · ${studio.name}` : '預約'), [studio])
   const bookingMode = forceBuyout || selectedSceneIds.length >= 2 ? 'buyout' : 'scenes'
 
   if (isLoading) return <div className="py-16 text-center"><Spinner /></div>
@@ -60,20 +63,22 @@ export function BookingCalendarPage() {
   }
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-10 md:space-y-12">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link to="/spaces" className="-ml-1 inline-flex items-center gap-1 text-[0.9375rem] text-ink-2 transition-colors hover:text-ink">
+          <ChevronLeft className="size-4" aria-hidden="true" />
+          空間介紹
+        </Link>
+        <BookingSteps current={0} />
+      </div>
       <PageHeader
-        eyebrow={eyebrow}
+        eyebrow={studio.name}
         title="選擇日期與時段"
-        subtitle="先選一個日期，再選連續的時段區間；之後會帶你去填聯絡資料。"
-        actions={
-          <Link to="/spaces" className="border-b border-line-strong pb-1 text-xs uppercase tracking-[0.18em] text-ink-2 hover:text-ink">
-            ← 回空間介紹
-          </Link>
-        }
+        subtitle="先在月曆選一天，再選開始與結束時間和空間。下一步會確認聯絡資料。"
       />
 
-      <div className="grid gap-12 lg:grid-cols-[1fr_360px] lg:gap-16">
-        <div className="min-w-0 space-y-10">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
+        <div className="min-w-0 space-y-8">
           <MonthCalendar
             studioId={studio.id}
             yearMonth={yearMonth}
@@ -166,51 +171,42 @@ function BookingModePanel({
   onSelectBuyout: () => void
 }) {
   return (
-    <aside className={cn('h-fit border-y border-line py-7', className)}>
-      <p className="text-[11px] uppercase tracking-[0.26em] text-ink-3">Booking Type</p>
-      <h3 className="mt-3 font-serif text-3xl text-ink">預約方式</h3>
-      <div className="mt-7 space-y-px border-y border-line bg-line">
-        <ModeCard
-          active={bookingMode === 'scenes'}
-          title="單一空間"
-          description="選擇單一空間；同時段其他空間仍可被預約。"
-          onClick={onSelectScenes}
-        />
-        <ModeCard
-          active={bookingMode === 'buyout'}
-          title="包場"
-          description={`保留所有空間${buyoutHourlyPrice ? `，NT$ ${buyoutHourlyPrice.toLocaleString()}/hr` : ''}`}
-          onClick={onSelectBuyout}
-        />
-      </div>
-      {scenes.length > 0 && (
-        <div className="mt-7 space-y-3 border-t border-line pt-7">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-ink-3">Space Prices</p>
-          <dl className="space-y-3 text-sm">
+    <aside className={cn('h-fit lg:sticky lg:top-24', className)}>
+      <div className="rounded-2xl bg-surface p-5 md:p-6">
+        <h2 className="text-lg font-medium text-ink">預約方式</h2>
+        <div role="radiogroup" aria-label="預約方式" className="mt-4 grid gap-2">
+          <ModeCard
+            active={bookingMode === 'scenes'}
+            title="單一空間"
+            description="只保留你選的空間，其他空間同時段仍可被預約。"
+            onClick={onSelectScenes}
+          />
+          <ModeCard
+            active={bookingMode === 'buyout'}
+            title="包場"
+            description={`保留所有空間${buyoutHourlyPrice ? `，NT$ ${buyoutHourlyPrice.toLocaleString()} / 小時` : ''}`}
+            onClick={onSelectBuyout}
+          />
+        </div>
+        {scenes.length > 0 && (
+          <dl className="mt-5 space-y-2 border-t border-line pt-5 text-[0.9375rem]">
             {scenes.map((scene) => (
               <div key={scene.id} className="flex items-baseline justify-between gap-4">
                 <dt className="min-w-0 truncate text-ink-2">{scene.name}</dt>
-                <dd className="shrink-0 text-ink">
-                  NT$ {(scenePriceById.get(scene.id) ?? fallbackHourlyPrice).toLocaleString()}/hr
+                <dd className="shrink-0 tabular-nums text-ink">
+                  NT$ {(scenePriceById.get(scene.id) ?? fallbackHourlyPrice).toLocaleString()} / 小時
                 </dd>
               </div>
             ))}
           </dl>
-        </div>
-      )}
-      <div className="mt-7 border-t border-line pt-5 text-sm text-ink-2">
-        <div className="flex justify-between gap-4">
-          <span>目前</span>
-          <span className="text-ink">{bookingMode === 'buyout' ? '包場' : '單一空間'}</span>
-        </div>
-        <div className="mt-2 flex justify-between gap-4">
-          <span>已選空間</span>
-          <span className="text-ink">{bookingMode === 'buyout' ? '全部' : `${selectedSceneIds.length} 個`}</span>
-        </div>
+        )}
+        <p className="mt-5 border-t border-line pt-5 text-sm text-ink-2">
+          {bookingMode === 'buyout'
+            ? '目前為包場，保留全部空間。'
+            : `目前為單一空間，已選 ${selectedSceneIds.length} 個。`}
+          選 2 個以上空間會自動以包場計價。
+        </p>
       </div>
-      <p className="mt-6 border-l border-brand pl-4 text-xs leading-6 text-ink-2">
-        選擇 2 個以上空間會自動以包場價格計算。
-      </p>
     </aside>
   )
 }
@@ -234,16 +230,34 @@ function ModeCard({
   return (
     <button
       type="button"
+      role="radio"
+      aria-checked={active}
       onClick={onClick}
       className={cn(
-        'w-full border-0 p-4 text-left transition-colors duration-500',
+        'flex w-full gap-3 rounded-xl border p-4 text-left transition-colors duration-200',
         active
-          ? 'bg-brand-subtle text-brand-subtle-ink'
-          : 'bg-canvas text-ink-2 hover:bg-surface hover:text-ink',
+          ? 'border-ink bg-raised text-ink'
+          : 'border-line bg-transparent text-ink-2 hover:border-line-strong hover:text-ink',
       )}
     >
-      <span className="block font-medium">{title}</span>
-      <span className="mt-1 block text-xs opacity-80">{description}</span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'mt-0.5 inline-flex size-[1.125rem] shrink-0 items-center justify-center rounded-full border transition-colors',
+          active ? 'border-ink' : 'border-line-strong',
+        )}
+      >
+        <span className={cn('size-2 rounded-full bg-ink transition-transform duration-200', active ? 'scale-100' : 'scale-0')} />
+      </span>
+      <span>
+        <span className="block font-medium">{title}</span>
+        <span className="mt-0.5 block text-sm text-ink-2">{description}</span>
+      </span>
     </button>
   )
+}
+
+function parseInitialDate(value: string | null) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  return value >= taipeiDateString() ? value : null
 }

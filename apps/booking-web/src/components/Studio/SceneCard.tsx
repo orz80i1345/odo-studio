@@ -21,11 +21,11 @@ export function SceneCard({ scene, priority = false, delay = 0 }: { scene: Scene
           )}
         </div>
         <div className="border-b border-line py-4">
-          <h3 className="font-serif text-2xl leading-tight text-ink">{scene.name}</h3>
+          <h3 className="font-medium text-2xl leading-tight text-ink">{scene.name}</h3>
           {scene.tags.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1">
               {scene.tags.map((t) => (
-                <span key={t} className="text-[11px] uppercase tracking-[0.18em] text-ink-3">
+                <span key={t} className="text-sm text-ink-3">
                   {t}
                 </span>
               ))}

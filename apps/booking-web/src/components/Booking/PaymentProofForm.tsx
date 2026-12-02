@@ -49,8 +49,8 @@ export function PaymentProofForm({ booking, payment }: PaymentProofFormProps) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-xl border border-line bg-surface p-6">
-      <h3 className="font-serif text-lg text-ink">回報匯款資訊</h3>
+    <form onSubmit={onSubmit} className="rounded-2xl bg-surface p-6">
+      <h3 className="font-medium text-lg text-ink">回報匯款資訊</h3>
       <p className="mt-1 text-sm text-ink-2">完成匯款後請填寫以下資料，方便我們核對入帳。</p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -63,7 +63,7 @@ export function PaymentProofForm({ booking, payment }: PaymentProofFormProps) {
             maxLength={4}
             required
             defaultValue={proof.bankLast4 ?? ''}
-            className="mt-1 h-11 w-full rounded-lg border border-line bg-sunken px-3 text-ink outline-none focus:border-brand"
+            className="mt-1 h-11 w-full rounded-xl border border-line bg-raised px-4 text-ink outline-none focus:border-river focus:ring-4 focus:ring-river/15"
           />
         </label>
         <label className="block text-sm">
@@ -71,7 +71,7 @@ export function PaymentProofForm({ booking, payment }: PaymentProofFormProps) {
           <input
             name="payerName"
             defaultValue={proof.payerName ?? booking.customerName}
-            className="mt-1 h-11 w-full rounded-lg border border-line bg-sunken px-3 text-ink outline-none focus:border-brand"
+            className="mt-1 h-11 w-full rounded-xl border border-line bg-raised px-4 text-ink outline-none focus:border-river focus:ring-4 focus:ring-river/15"
           />
         </label>
         <label className="block text-sm">
@@ -81,7 +81,7 @@ export function PaymentProofForm({ booking, payment }: PaymentProofFormProps) {
             type="datetime-local"
             required
             defaultValue={toDateTimeLocal(proof.paidAt)}
-            className="mt-1 h-11 w-full rounded-lg border border-line bg-sunken px-3 text-ink outline-none focus:border-brand"
+            className="mt-1 h-11 w-full rounded-xl border border-line bg-raised px-4 text-ink outline-none focus:border-river focus:ring-4 focus:ring-river/15"
           />
         </label>
         <label className="block text-sm sm:col-span-2">
@@ -89,7 +89,7 @@ export function PaymentProofForm({ booking, payment }: PaymentProofFormProps) {
           <textarea
             name="paymentNote"
             defaultValue={proof.paymentNote ?? ''}
-            className="mt-1 min-h-24 w-full resize-none rounded-lg border border-line bg-sunken px-3 py-2 text-ink outline-none focus:border-brand"
+            className="mt-1 min-h-24 w-full resize-none rounded-xl border border-line bg-raised px-4 py-2 text-ink outline-none focus:border-river focus:ring-4 focus:ring-river/15"
           />
         </label>
       </div>
@@ -101,7 +101,7 @@ export function PaymentProofForm({ booking, payment }: PaymentProofFormProps) {
         <button
           type="submit"
           disabled={submitProof.isPending}
-          className="inline-flex h-10 items-center rounded-lg bg-brand px-5 text-sm font-medium text-brand-on hover:bg-brand-hover disabled:opacity-50"
+          className="inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-[0.9375rem] font-medium text-brand-on transition-colors hover:bg-brand-hover disabled:opacity-50"
         >
           {submitProof.isPending ? '送出中…' : payment ? '更新匯款資訊' : '送出匯款資訊'}
         </button>

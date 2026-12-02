@@ -3,7 +3,7 @@
  *
  * Header：左側台北現在時間與導覽、中間品牌、右側登入與萊姆綠「預約時段」。
  * 24 小時營業，所以「現在幾點」本身就是有用的資訊。
- * Footer：欄位連結，底部一排河岸色票。
+ * Footer：欄位連結與版權。
  */
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useEffect, useState } from 'react'
@@ -21,8 +21,6 @@ const navItems = [
   { to: '/faq', label: '常見問題' },
   { to: '/contact', label: '聯絡我們' },
 ]
-
-const swatches = ['var(--lime)', 'var(--magenta)', 'var(--pink)', 'var(--mist)', 'var(--khaki)', 'var(--vermil)', 'var(--olive)', 'var(--umber)', 'var(--blush)']
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -228,10 +226,7 @@ export function RootLayout() {
             </FooterColumn>
           </div>
         </div>
-        <div aria-hidden="true" className="grid h-10 grid-cols-9 md:h-14">
-          {swatches.map((color) => <span key={color} style={{ background: color }} />)}
-        </div>
-        <div className="mx-auto flex max-w-[1440px] flex-wrap justify-between gap-2 px-4 py-5 text-xs text-ink-3 md:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap justify-between gap-2 border-t border-line px-4 py-5 text-xs text-ink-3 md:px-6">
           <span>© {new Date().getFullYear()} 河日 Ode Studio</span>
           <span>淡水河畔的自然光攝影棚</span>
         </div>
